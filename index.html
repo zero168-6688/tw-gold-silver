@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta name=apple-mobile-web-app-capable content=yes>
+<meta name=apple-mobile-web-app-title content="金銀比">
+<meta name=theme-color content="#f6f4ee">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>台灣實體金銀比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#193732;font:16px/1.55 system-ui}main{max-width:490px;margin:auto;padding:22px 16px}header,footer,h2{display:flex;align-items:center;justify-content:space-between}h1{font-size:21px;margin:0}small,footer,p,details{font-size:13px;color:#536660}article,section{padding:16px 18px;margin:14px 0;border-radius:20px;background:white;border:1px solid #e2e3db}article{background:linear-gradient(115deg,#103831,#21584b);color:white;text-align:center;padding:20px}strong{display:block;font:600 42px/1.4 system-ui;color:#ffdd91;overflow-wrap:anywhere}#hint{font-size:14px}h2{font-size:17px;margin:0 0 12px}b{color:#905b0a}section+section b{color:#50667e}div.row{display:grid;grid-template-columns:1.45fr 1fr 1.15fr;gap:8px}label{font-size:13px;color:#425752}input,select,button{font:16px system-ui;color:#153a34;border-radius:10px;border:1px solid #cfd8d4;background:#fafbf9;padding:9px;width:100%;height:46px;margin-top:5px}select{padding:4px}button{width:auto;background:white;margin:0;font-size:14px;padding:0 14px}p{margin:10px 0 0}details{padding:14px 0}summary{cursor:pointer}
+</style>
+<main><header><h1>台灣實體金銀比</h1><small>V1.0</small></header>
+<article aria-live=polite>金銀比<strong id=result>—</strong><div id=hint></div></article>
+<div id=cards></div>
+<footer><span id=save></span><button id=clear>清除資料</button></footer>
+<details><summary>計算方式與資料儲存</summary>
+<p>輸入各筆報價的總額與對應純金屬重量。金銀比＝每克金價 ÷ 每克銀價。以相同幣別計算，未另扣運費或手續費。</p>
+<p>1 金衡盎司＝31.1034768 克，1 台兩＝37.5 克，1 台錢＝3.75 克。結果四捨五入至小數第 2 位。</p>
+<p>只在此瀏覽器或主畫面 App 記住最後一次輸入，兩者可能分開儲存。清除網站資料會移除紀錄及離線快取。</p></details>
+<small id=status>正在準備離線功能…</small></main>
+<script>
+const el=id=>document.getElementById(id),key='tw-ratio-v1:'+location.pathname.replace(/index.html$/,'');
+for(const [i,name,source] of [[0,'黃金','臺銀買入價'],[1,'白銀','TRUNEY 現金賣出價']]){
+el('cards').insertAdjacentHTML('beforeend','<section><h2><b>'+name+'</b><small>'+source+'</small></h2><div class="row"><label>總價（元）<input inputmode="decimal" placeholder="新台幣" maxlength="18"></label><label>重量<input inputmode="decimal" value="1" maxlength="16"></label><label>單位<select><option value="31.1034768">金衡盎司</option><option value="1">公克</option><option value="3.75">台錢</option><option value="37.5">台兩</option><option value="1000">公斤</option></select></label></div><p id="p'+i+'"></p></section>')
+}
+const fields=[...document.querySelectorAll('input,select')],fmt=x=>x.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
+function num(s){s=s.normalize('NFKC').trim();return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(s)?Number(s.replaceAll(',','')):NaN}
+function update(){
+let values=fields.map(f=>f.value),bad=false;
+try{localStorage.setItem(key,JSON.stringify(values));el('save').textContent='已在本機記住輸入'}catch{el('save').textContent='無法儲存，仍可計算'}
+let prices=[0,3].map((k,i)=>{
+let [a,w,u]=values.slice(k,k+3).map(num);
+let invalid=!(w>0&&u>0)||!!values[k]&&!(a>0);bad||=invalid;
+let x=invalid?NaN:a/(w*u);
+el('p'+i).textContent=invalid?'請輸入大於 0 的有效數字':x>0?'每克 NT$ '+fmt(x):'每克 NT$ —';return x});
+let r=prices[0]/prices[1];
+el('result').textContent=r>0?'1 : '+fmt(r):'—';
+el('hint').textContent=r>0?'1 克黃金約可換 '+fmt(r)+' 克白銀':bad?'請檢查下方欄位':'輸入兩筆報價即可換算'
+}
+try{let data=JSON.parse(localStorage.getItem(key));if(data?.length===6)fields.forEach((f,i)=>f.value=data[i])}catch{}
+el('cards').oninput=update;update();
+el('clear').onclick=()=>{if(confirm('清除兩筆報價並重設重量？')){fields.forEach((f,i)=>f.value=['','1','31.1034768'][i%3]);update();try{localStorage.removeItem(key)}catch{}el('save').textContent='已清除輸入'}};
+(async()=>{try{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;el('status').textContent='✓ 離線功能已就緒'}catch{el('status').textContent='離線功能未啟用，請用 HTTPS 網址開啟'}})()
+</script></html>
