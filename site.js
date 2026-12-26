@@ -16,12 +16,46 @@ const stories=[
 ['weight','黃金一錢等於幾公克？','thumb','<p>台灣常用的 1 台錢等於 3.75 公克，10 台錢為 1 台兩，也就是 37.5 公克。</p><h2>看到每錢報價怎麼算？</h2><p>假設每台錢 15,000 元，除以 3.75 後就是每公克 4,000 元。若手上的黃金重 2 台錢，試算時填總價 30,000 元、重量 2、單位台錢。</p><h2>常見重量速查</h2><p>1 台分 ＝ 0.375 公克<br>5 台錢 ＝ 18.75 公克<br>1 台兩 ＝ 37.5 公克<br>1 金衡盎司 ≈ 8.2943 台錢</p>'],
 ['maple','認識加拿大楓葉銀幣','thumb coin','<p>加拿大皇家鑄幣廠發行的標準楓葉投資銀幣，背面以楓葉為主題，面額為 5 加元。面額與市場上的白銀售價是兩個不同的數字。</p><h2>讀懂規格</h2><p>標準 1 金衡盎司版本的白銀純度為 99.99%。比較報價時，先確認是一般投資版或特殊紀念版，再確認年份與品相。</p><h2>換算整批重量</h2><p>如果 5 枚同規格銀幣的現金總價是 10,000 元，請輸入總價 10,000 元、重量 5、單位金衡盎司。不要把單枚價格當成整批總價。</p>'+out(mint,'加拿大皇家鑄幣廠｜官方規格')]]
 const tools=[
-  {name:'實體金銀比計算機',url:'calc/index.html',description:'輸入黃金與白銀報價，試算可換多少白銀。'}
+  {name:'實體金銀比計算機',url:'calc/index.html',description:'輸入黃金與白銀報價，試算可換多少白銀。'},
+  {name:'金銀重量換算',url:'#mass',description:'金衡盎司、公克、公斤、台兩、台錢互換。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M6 8h12l3 13H3Z"/><path d="M9 14h6"/></svg>'}
 ]
-pages.tools='<ul class="tool-list">'+tools.map(({name,url,description})=>
-  '<li><a href="'+url+'">'+$('#tool svg').outerHTML+'<span><b>'+name+'</b><small>'+description+'</small></span></a></li>'
+pages.tools='<ul class="tool-list">'+tools.map(({name,url,description,icon})=>
+  '<li><a href="'+url+'">'+(icon||$('#tool svg').outerHTML)+'<span><b>'+name+'</b><small>'+description+'</small></span></a></li>'
 ).join('')+'</ul>'
-const titles={tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
+const units=[['金衡盎司',31.1034768],['公克',1],['公斤',1000],['台兩',37.5],['台錢',3.75]]
+const massFormat=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:10})
+function convertMass(raw,index){
+  const s=raw.normalize('NFKC').trim()
+  if(!s)return []
+  if(!/^(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(s))return null
+  const value=Number(s.replaceAll(',',''))
+  const grams=value*units[index][1]
+  if(!(grams>0)||!Number.isFinite(grams))return null
+  return units.map(([,factor],i)=>i===index?value:grams/factor)
+}
+function renderMass(){
+  app.innerHTML='<article class="paper"><a class="back" href="#tools">‹　工具中心</a><h1>金銀重量換算</h1>'+
+    '<div class="mass-input"><label>重量<input id="mass-value" inputmode="decimal" maxlength="20" autocomplete="off" value="1" aria-describedby="mass-message"></label>'+
+    '<label>單位<select id="mass-unit">'+units.map(([name])=>'<option>'+name+'</option>').join('')+'</select></label></div>'+
+    '<div aria-live="polite"><p id="mass-message"></p><dl id="mass-results"></dl></div>'+
+    '<details><summary>換算基準</summary><p>1 金衡盎司＝31.1034768 公克<br>1 公斤＝1,000 公克<br>1 台兩＝10 台錢＝37.5 公克<br>1 台錢＝3.75 公克</p><p>只換算重量，不計成色。結果最多顯示小數點後 10 位。</p></details></article>'
+  const input=$('#mass-value'),select=$('#mass-unit'),msg=$('#mass-message')
+  function refresh(){
+    const idx=select.selectedIndex,values=convertMass(input.value,idx)
+    msg.textContent=!values?'請輸入大於 0 的數字。':!values.length?'請輸入重量。':''
+    msg.className=values?'':'error'
+    msg.hidden=!msg.textContent
+    input.setAttribute('aria-invalid',String(!values))
+    $('#mass-results').innerHTML=units.map(([name],i)=>{
+      const val=values?.[i]
+      const display=val===undefined?'—':val<1e-10?'&lt; 0.0000000001':massFormat.format(val)
+      return '<div class="'+(i===idx?'chosen':'')+'"><dt>'+name+'</dt><dd>'+display+'</dd></div>'
+    }).join('')
+  }
+  input.oninput=select.onchange=refresh
+  refresh()
+}
+const titles={mass:'金銀重量換算',tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
 const menuOrder=['home','tools',...Object.keys(sections),'articles','about']
 menu.innerHTML=menuOrder.map(key=>link(key,titles[key])).join('')
 function show(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
@@ -37,9 +71,10 @@ function render(){
 const id=location.hash.slice(1),k=Object.hasOwn(titles,id)?id:'home',story=stories.find(x=>x[0]===k)
 document.title=titles[k]+'｜台灣金銀網'
 show(false)
-if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section><nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
+if(k==='mass')renderMass()
+else if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section><nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.2.1 測試版　·　關於與隱私</a></div>')
-document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.3 測試版　·　關於與隱私</a></div>')
+document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
