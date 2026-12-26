@@ -17,7 +17,8 @@ const stories=[
 ['maple','認識加拿大楓葉銀幣','thumb coin','<p>加拿大皇家鑄幣廠發行的標準楓葉投資銀幣，背面以楓葉為主題，面額為 5 加元。面額與市場上的白銀售價是兩個不同的數字。</p><h2>讀懂規格</h2><p>標準 1 金衡盎司版本的白銀純度為 99.99%。比較報價時，先確認是一般投資版或特殊紀念版，再確認年份與品相。</p><h2>換算整批重量</h2><p>如果 5 枚同規格銀幣的現金總價是 10,000 元，請輸入總價 10,000 元、重量 5、單位金衡盎司。不要把單枚價格當成整批總價。</p>'+out(mint,'加拿大皇家鑄幣廠｜官方規格')]]
 const tools=[
   {name:'實體金銀比計算機',url:'calc/index.html',description:'輸入黃金與白銀報價，試算可換多少白銀。'},
-  {name:'金銀重量換算',url:'#mass',description:'金衡盎司、公克、公斤、台兩、台錢互換。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M6 8h12l3 13H3Z"/><path d="M9 14h6"/></svg>'}
+  {name:'金銀重量換算',url:'#mass',description:'金衡盎司、公克、公斤、台兩、台錢互換。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M6 8h12l3 13H3Z"/><path d="M9 14h6"/></svg>'},
+  {name:'金銀溢價計算機',url:'#premium',description:'比較商品總價與金屬價值，算出溢價或折價。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/></svg>'}
 ]
 pages.tools='<ul class="tool-list">'+tools.map(({name,url,description,icon})=>
   '<li><a href="'+url+'">'+(icon||$('#tool svg').outerHTML)+'<span><b>'+name+'</b><small>'+description+'</small></span></a></li>'
@@ -55,7 +56,62 @@ function renderMass(){
   input.oninput=select.onchange=refresh
   refresh()
 }
-const titles={mass:'金銀重量換算',tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
+function premiumResult(price,weight,weightUnit,spot,quoteUnit,fx){
+  const basis=weight*units[weightUnit][1]/units[quoteUnit][1]*spot*fx
+  const delta=price-basis
+  const percent=delta/basis*100
+  if(!(basis>0)||!Number.isFinite(percent)||!Number.isFinite(basis))return null
+  return {basis,delta,percent}
+}
+function renderPremium(){
+  const options=units.map(([name])=>'<option>'+name+'</option>').join('')
+  const field=(id,placeholder,value='')=>'<input id="pr-'+id+'" inputmode="decimal" maxlength="20" autocomplete="off" placeholder="'+placeholder+'" value="'+value+'">'
+  app.innerHTML='<article class="paper premium"><a class="back" href="#tools">‹　工具中心</a><h1>金銀溢價計算機</h1>'+
+    '<section class="banner" aria-live="polite"><div id="pr-title">溢價率</div><output id="pr-rate">—</output><div id="breakdown"></div></section>'+
+    '<form id="pr-form"><label>商品總價（新台幣）'+field('price','輸入整筆購買金額')+'</label>'+
+    '<div class="pair"><label>純金或純銀總重量'+field('weight','純金屬重量','1')+'</label><label>重量單位<select id="pr-unit">'+options+'</select></label></div>'+
+    '<div class="pair"><label>參考現貨價'+field('spot','手動輸入單價')+'</label><label>報價幣別<select id="pr-currency"><option value="TWD">新台幣</option><option value="USD">美元</option></select></label></div>'+
+    '<label>現貨價的計價單位<select id="pr-quote">'+units.map(([name])=>'<option>每'+name+'</option>').join('')+'</select></label>'+
+    '<label id="pr-exchange" hidden>匯率（1 美元兌多少新台幣）'+field('fx','手動輸入匯率')+'</label>'+
+    '<p class="sub">黃金請用金價，白銀請用銀價。多件商品請填合計重量與總價。</p>'+
+    '<div class="actions"><button type="button" id="pr-demo">帶入銀幣範例</button><button type="button" id="pr-clear">清除</button></div></form>'+
+    '<details><summary>溢價怎麼算？</summary><p>先將純金屬重量換成現貨價的計價單位，再乘以現貨價。美元報價另乘匯率，得到新台幣金屬價值。</p><p>溢價率＝（商品總價－金屬價值）÷ 金屬價值 × 100%。低於金屬價值時顯示折價。</p><p>範例為假設價格。1 金衡盎司銀幣售價 2,200 元，若同重量白銀現貨價為 2,000 元，溢價為 200 元（10%）。</p></details></article>'
+  const el=id=>$('#pr-'+id),form=el('form'),info=$('#breakdown')
+  const fmt=n=>Math.abs(n).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})
+  function refresh(){
+    const usd=el('currency').value==='USD'
+    el('exchange').hidden=!usd
+    let invalid=false
+    const numbers=['price','weight','spot','fx'].map(id=>{
+      const input=el(id)
+      if(id==='fx'&&!usd)return 1
+      const values=convertMass(input.value,1)
+      input.setAttribute('aria-invalid',String(values===null))
+      if(values===null)invalid=true
+      return values?.[1]
+    })
+    const [price,weight,spot,fx]=numbers
+    const ready=numbers.every(n=>n>0)
+    const r=ready&&premiumResult(price,weight,el('unit').selectedIndex,spot,el('quote').selectedIndex,fx)
+    el('title').textContent='溢價率'
+    el('rate').textContent='—'
+    if(!r){
+      info.textContent=invalid?'請在標示欄位輸入大於 0 的數字。':ready?'數值超出範圍，請檢查輸入。':'填妥下方欄位即可試算'
+      return
+    }
+    const even=Math.abs(r.percent)<1e-12
+    const kind=even?'平價':r.delta<0?'折價':'溢價'
+    el('title').textContent=even?kind:kind+'率'
+    el('rate').textContent=even?'0.00%':Math.abs(r.percent)<0.005?'＜ 0.01%':fmt(r.percent)+'%'
+    info.textContent='金屬價值 NT$ '+fmt(r.basis)+(even?'':' · '+kind+' NT$ '+fmt(r.delta))
+  }
+  form.onsubmit=e=>e.preventDefault()
+  form.oninput=form.onchange=refresh
+  el('clear').onclick=()=>{form.reset();refresh()}
+  el('demo').onclick=()=>{form.reset();el('price').value='2200';el('spot').value='2000';refresh()}
+  refresh()
+}
+const titles={premium:'金銀溢價計算機',mass:'金銀重量換算',tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
 const menuOrder=['home','tools',...Object.keys(sections),'articles','about']
 menu.innerHTML=menuOrder.map(key=>link(key,titles[key])).join('')
 function show(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
@@ -71,10 +127,11 @@ function render(){
 const id=location.hash.slice(1),k=Object.hasOwn(titles,id)?id:'home',story=stories.find(x=>x[0]===k)
 document.title=titles[k]+'｜台灣金銀網'
 show(false)
-if(k==='mass')renderMass()
+if(k==='premium')renderPremium()
+else if(k==='mass')renderMass()
 else if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section><nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.3 測試版　·　關於與隱私</a></div>')
-document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.4 測試版　·　關於與隱私</a></div>')
+document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'||k==='premium'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
