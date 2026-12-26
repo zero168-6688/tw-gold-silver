@@ -22,7 +22,8 @@ pages.tools='<ul class="tool-list">'+tools.map(({name,url,description})=>
   '<li><a href="'+url+'">'+$('#tool svg').outerHTML+'<span><b>'+name+'</b><small>'+description+'</small></span></a></li>'
 ).join('')+'</ul>'
 const titles={tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
-menu.innerHTML=Object.entries(titles).slice(0,8).map(x=>link(...x)).join('')
+const menuOrder=['home','tools',...Object.keys(sections),'articles','about']
+menu.innerHTML=menuOrder.map(key=>link(key,titles[key])).join('')
 function show(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
 toggle.onclick=()=>show(menu.hidden)
 document.addEventListener('click',e=>{if(!toggle.contains(e.target))show(false)})
@@ -38,7 +39,7 @@ document.title=titles[k]+'｜台灣金銀網'
 show(false)
 if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section><nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.2 測試版　·　關於與隱私</a></div>')
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.2.1 測試版　·　關於與隱私</a></div>')
 document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
