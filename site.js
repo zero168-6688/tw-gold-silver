@@ -15,8 +15,14 @@ const stories=[
 ['bars','銀幣與銀條怎麼選？','photo','<p>比較兩件商品時，先寫下每件的純銀重量和現金總價，再看自己希望一次買賣多少。</p><h2>用相同重量比較</h2><p>假設 1 金衡盎司銀幣售價 2,000 元，每克約 64.30 元。另一款 100 公克銀條售價 6,000 元，每克為 60 元。這組例子中，銀條每克便宜約 4.30 元。</p><h2>留意日後如何出售</h2><p>持有多枚小銀幣，可以按枚出售。單根大銀條通常需要整根交易。若考慮日後分批出售，可先問商家接受哪些品牌、如何估價，以及是否要求原包裝。</p><p>最後把運費和可能的檢測費算進去，再比較相同預算實際能買到的重量。</p>'],
 ['weight','黃金一錢等於幾公克？','thumb','<p>台灣常用的 1 台錢等於 3.75 公克，10 台錢為 1 台兩，也就是 37.5 公克。</p><h2>看到每錢報價怎麼算？</h2><p>假設每台錢 15,000 元，除以 3.75 後就是每公克 4,000 元。若手上的黃金重 2 台錢，試算時填總價 30,000 元、重量 2、單位台錢。</p><h2>常見重量速查</h2><p>1 台分 ＝ 0.375 公克<br>5 台錢 ＝ 18.75 公克<br>1 台兩 ＝ 37.5 公克<br>1 金衡盎司 ≈ 8.2943 台錢</p>'],
 ['maple','認識加拿大楓葉銀幣','thumb coin','<p>加拿大皇家鑄幣廠發行的標準楓葉投資銀幣，背面以楓葉為主題，面額為 5 加元。面額與市場上的白銀售價是兩個不同的數字。</p><h2>讀懂規格</h2><p>標準 1 金衡盎司版本的白銀純度為 99.99%。比較報價時，先確認是一般投資版或特殊紀念版，再確認年份與品相。</p><h2>換算整批重量</h2><p>如果 5 枚同規格銀幣的現金總價是 10,000 元，請輸入總價 10,000 元、重量 5、單位金衡盎司。不要把單枚價格當成整批總價。</p>'+out(mint,'加拿大皇家鑄幣廠｜官方規格')]]
-const titles={...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
-menu.innerHTML=Object.entries(titles).slice(0,7).map(x=>link(...x)).join('')
+const tools=[
+  {name:'實體金銀比計算機',url:'calc/index.html',description:'輸入黃金與白銀報價，試算可換多少白銀。'}
+]
+pages.tools='<ul class="tool-list">'+tools.map(({name,url,description})=>
+  '<li><a href="'+url+'">'+$('#tool svg').outerHTML+'<span><b>'+name+'</b><small>'+description+'</small></span></a></li>'
+).join('')+'</ul>'
+const titles={tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
+menu.innerHTML=Object.entries(titles).slice(0,8).map(x=>link(...x)).join('')
 function show(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
 toggle.onclick=()=>show(menu.hidden)
 document.addEventListener('click',e=>{if(!toggle.contains(e.target))show(false)})
@@ -31,8 +37,8 @@ const id=location.hash.slice(1),k=Object.hasOwn(titles,id)?id:'home',story=stori
 document.title=titles[k]+'｜台灣金銀網'
 show(false)
 if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section><nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
-else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.1 測試版　·　關於與隱私</a></div>')
-document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.2 測試版　·　關於與隱私</a></div>')
+document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
