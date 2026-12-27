@@ -7,10 +7,10 @@ const out=(url,title)=>'<a class="out" href="'+url+'" rel="noopener noreferrer" 
 const qa=(a,b)=>'<details><summary>'+a+'</summary><p>'+b+'</p></details>'
 const pages={
 prices:'<p>以下連結會另開網站。請核對商品、重量與報價時間，再回來手動輸入。</p><h2>賣出黃金</h2><p>查找手上那款實體黃金的「本行買入」價格。黃金存摺與實體條塊分別報價。</p>'+out(bot,'臺灣銀行｜新臺幣黃金牌價')+'<h2>買入白銀</h2><p>選擇現貨銀幣或銀條，記下同一規格的現金賣出總價。下方提供不同商家的查價入口。</p>'+out('https://truney.com/','TRUNEY｜貴金屬商品')+out('https://shiny.com.tw/buy/live-board','Shiny｜白銀行情'),
-atlas:'<div class="art thumb coin"></div><h2>加拿大楓葉銀幣</h2><p>常見投資版含 1 金衡盎司純銀，純度 99.99%。比較不同年份時，也要核對版別及包裝。</p>'+link('maple','閱讀楓葉銀幣介紹 ›')+'<h2>白銀條塊</h2><p>從小克重到公斤裝都有。比較時先看條面標示的重量、成色和鑄造廠，再核對商家的回收規定。</p><h2>黃金條塊</h2><p>同一廠牌可能同時有公克、台兩及金衡盎司規格。保留購買憑證與完整包裝，回售前先查原銷售機構的條件。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜黃金條塊規格與回售'),
+barsGuide:'<h2>白銀條塊</h2><p>從小克重到公斤裝都有。比較時先看條面標示的重量、成色和鑄造廠，再核對商家的回收規定。</p><h2>黃金條塊</h2><p>同一廠牌可能同時有公克、台兩及金衡盎司規格。保留購買憑證與完整包裝，回售前先查原銷售機構的條件。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜黃金條塊規格與回售'),
 learn:qa('為什麼實體金銀比和國際金銀比不同？','國際金銀比通常採相同重量的市場報價。這裡試算的是賣出黃金、買入白銀，兩筆價格已反映不同的買賣價差及商品溢價。')+qa('金銀比 1：60 代表什麼？','依你輸入的價格，賣掉 1 公克黃金的錢約可買到 60 公克白銀。若只買整枚銀幣，還要按每枚重量取整數。')+qa('金衡盎司與公克怎麼換算？','1 金衡盎司等於 31.1034768 公克。報價若標示 troy oz 或 oz t，請選金衡盎司。')+qa('什麼是溢價？','實體商品價格超過所含金屬參考價值的部分。例如純銀價值為 1,800 元，銀幣售價 1,980 元，溢價為 180 元，約為 10%。')+'<h2>延伸閱讀</h2>'+link('articles','查看全部文章 ›'),
 guide:'<h2>01　確認黃金能否回售</h2><p>核對購買來源、品名、憑證和包裝。確認符合回售條件後，才採用該商品的買入價。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜回售條件')+'<h2>02　核對現貨銀幣</h2><p>確認現金價是單枚還是整管，並確認現貨數量。若報價是一管 20 枚，每枚 1 金衡盎司，計算機應填整管總價和 20 金衡盎司。</p><h2>03　核算實際可買數量</h2><p>例如賣金取得 120,000 元，扣掉 100 元運費後，若每枚銀幣 2,000 元，可買 59 枚，剩 1,900 元。計算機的重量比未自動扣除運費。</p>'+out('https://truney.com/sell-us','TRUNEY｜回收品項與條件'),
-about:'<p>台灣金銀網 V1.1 私人測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。網站代管服務可能處理登入及連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
+about:'<p>台灣金銀網 V1.7 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。網站代管服務可能處理登入及連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
 const stories=[
 ['bars','銀幣與銀條怎麼選？','photo','<p>比較兩件商品時，先寫下每件的純銀重量和現金總價，再看自己希望一次買賣多少。</p><h2>用相同重量比較</h2><p>假設 1 金衡盎司銀幣售價 2,000 元，每克約 64.30 元。另一款 100 公克銀條售價 6,000 元，每克為 60 元。這組例子中，銀條每克便宜約 4.30 元。</p><h2>留意日後如何出售</h2><p>持有多枚小銀幣，可以按枚出售。單根大銀條通常需要整根交易。若考慮日後分批出售，可先問商家接受哪些品牌、如何估價，以及是否要求原包裝。</p><p>最後把運費和可能的檢測費算進去，再比較相同預算實際能買到的重量。</p>'],
 ['weight','黃金一錢等於幾公克？','thumb','<p>台灣常用的 1 台錢等於 3.75 公克，10 台錢為 1 台兩，也就是 37.5 公克。</p><h2>看到每錢報價怎麼算？</h2><p>假設每台錢 15,000 元，除以 3.75 後就是每公克 4,000 元。若手上的黃金重 2 台錢，試算時填總價 30,000 元、重量 2、單位台錢。</p><h2>常見重量速查</h2><p>1 台分 ＝ 0.375 公克<br>5 台錢 ＝ 18.75 公克<br>1 台兩 ＝ 37.5 公克<br>1 金衡盎司 ≈ 8.2943 台錢</p>'],
@@ -273,7 +273,42 @@ function renderCompare(){
   }
   refresh()
 }
-const titles={compare:'金銀商品比價計算機',profit:'金銀損益計算機',premium:'金銀溢價計算機',mass:'金銀重量換算',tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
+const usCoins='https://www.usmint.gov/coins-precious-metal-coins/bullion-coin-programs/'
+const perthCoins='https://www.perthmint.com/shop/bullion/bullion-coins/australian-kangaroo-2026-1oz-'
+const catalog=[
+ ['maple-silver','加拿大楓葉銀幣','銀','99.99','38','5 加元','加拿大皇家鑄幣廠','https://www.mint.ca/en-us/shopping/bullion-products/silver-maple-leaf-bullion-coin','楓葉圖案也用在金幣上。核對銀幣時可找幣面的 FINE SILVER 字樣，再看重量與年份。'],
+ ['eagle-silver','美國鷹揚銀幣','銀','99.9','40.60','1 美元','美國鑄幣局',usCoins,'又稱美鷹銀幣。正面是行走中的自由女神，背面在 2021 年改版。同一年份可能看見不同的鷹圖案。'],
+ ['kangaroo-silver','澳洲袋鼠銀幣','銀','99.99','40.90','1 澳元','伯斯鑄幣廠',perthCoins+'silver-bullion-coin-in-pouch/','2026 年投資版以放射狀日光襯托躍起的袋鼠。彩色、高浮雕等收藏版本的尺寸可能不同。'],
+ ['maple-gold','加拿大楓葉金幣','金','99.99','30','50 加元','加拿大皇家鑄幣廠','https://www.mint.ca/en/shop/bullion-products/gold-maple-leaf-bullion-coin','同系列有不同重量。這裡列的是現行 1 金衡盎司投資版，較早年份請另查當年的成色與規格。'],
+ ['eagle-gold','美國鷹揚金幣','金','91.67','32.70','50 美元','美國鑄幣局',usCoins,'又稱美鷹金幣。整枚重約 33.931 公克，含 1 金衡盎司純金，其餘為銀和銅。試算時請填純金含量，別把整枚重量當成純金重量。'],
+ ['kangaroo-gold','澳洲袋鼠金幣','金','99.99','32.60','100 澳元','伯斯鑄幣廠',perthCoins+'gold-bullion-coin/','2026 年版可見兩隻袋鼠躍過水面。比對時請同時核對年份與重量，其他年份的圖案可能不同。']
+]
+const filters={atlas:'全部','atlas-gold':'黃金','atlas-silver':'白銀'}
+const catalogTitles=Object.fromEntries(catalog.map(([id,name])=>[id,name]))
+const badge=metal=>'<span aria-hidden="true" class="metal '+(metal==='金'?'au':'ag')+'">'+(metal==='金'?'Au':'Ag')+'</span>'
+function renderAtlas(key){
+  const item=catalog.find(c=>c[0]===key)
+  const back=(to,label)=>'<a class="back" href="#'+to+'">‹　'+label+'</a>'
+  let html=''
+  if(item){
+    const [id,name,metal,purity,diameter,face,issuer,url,note]=item
+    const au=id.startsWith('kangaroo')
+    const specs=[['鑄造單位',issuer],['純'+metal+'含量','1 金衡盎司'],['純度',purity+'%'],[au?'最大直徑':'直徑',diameter+' 毫米'],['面額',face]]
+    html=back('atlas','金銀圖鑑')+'<h1>'+name+'</h1><div class="identity">'+badge(metal)+'<strong>'+(au?'2026 年投資版':'投資版')+' · 1 金衡盎司</strong></div>'+
+      '<dl>'+specs.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><h2>辨識重點</h2><p>'+note+'</p>'+
+      out(url,'官方實物圖與規格')+'<h2>比價時怎麼填？</h2><p>每枚純'+metal+'重量填「1」，單位選「金衡盎司」。這已是純金屬含量，不用再乘一次純度。面額與市場售價不同。</p>'+
+      '<a class="cta" href="#compare">金銀商品比價</a>'+(id==='maple-silver'?'<p>'+link('maple','延伸閱讀｜認識加拿大楓葉銀幣 ›')+'</p>':'')
+  }else{
+    const selected=filters[key]
+    const rows=catalog.filter(c=>key==='atlas'||selected.endsWith(c[2]))
+    html=back('home','回首頁')+'<h1>金銀圖鑑</h1><nav aria-label="金屬分類">'+Object.entries(filters).map(([id,title])=>'<a href="#'+id+'" '+(key===id?'aria-current="page"':'')+'>'+title+'</a>').join('')+'</nav>'+
+      '<h2>投資幣 · 1 金衡盎司</h2><p class="intro">點選幣種查看面額、直徑及官方實物圖連結。</p>'+
+      rows.map(([id,name,metal,purity])=>'<a class="entry" href="#'+id+'">'+badge(metal)+'<span><b>'+name+'</b><small>'+(id.startsWith('kangaroo')?'2026 年版 · ':'')+'純度 '+purity+'%</small></span></a>').join('')+
+      pages.barsGuide.split(/(?=<h2>)/).filter(x=>key==='atlas'||x.startsWith('<h2>'+selected)).join('')
+  }
+  app.innerHTML='<article class="paper catalog">'+html+'</article>'
+}
+const titles={...catalogTitles,'atlas-gold':'黃金圖鑑','atlas-silver':'白銀圖鑑',compare:'金銀商品比價計算機',profit:'金銀損益計算機',premium:'金銀溢價計算機',mass:'金銀重量換算',tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
 const menuOrder=['home','tools',...Object.keys(sections),'articles','about']
 menu.innerHTML=menuOrder.map(key=>link(key,titles[key])).join('')
 function show(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
@@ -289,13 +324,14 @@ function render(){
 const id=location.hash.slice(1),k=Object.hasOwn(titles,id)?id:'home',story=stories.find(x=>x[0]===k)
 document.title=titles[k]+'｜台灣金銀網'
 show(false)
-if(k==='compare')renderCompare()
+if(Object.hasOwn(filters,k)||Object.hasOwn(catalogTitles,k))renderAtlas(k)
+else if(k==='compare')renderCompare()
 else if(k==='profit')renderProfit()
 else if(k==='premium')renderPremium()
 else if(k==='mass')renderMass()
 else if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section><nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.6 測試版　·　關於與隱私</a></div>')
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.7 測試版　·　關於與隱私</a></div>')
 document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'||k==='premium'||k==='profit'||k==='compare'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
