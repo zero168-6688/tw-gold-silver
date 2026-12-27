@@ -19,7 +19,8 @@ const tools=[
   {name:'實體金銀比計算機',url:'calc/index.html',description:'輸入黃金與白銀報價，試算可換多少白銀。'},
   {name:'金銀重量換算',url:'#mass',description:'金衡盎司、公克、公斤、台兩、台錢互換。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M6 8h12l3 13H3Z"/><path d="M9 14h6"/></svg>'},
   {name:'金銀溢價計算機',url:'#premium',description:'比較商品總價與金屬價值，算出溢價或折價。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/></svg>'},
-  {name:'金銀損益計算機',url:'#profit',description:'扣除賣出費用，試算損益、報酬率與打平價。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l5-5 3 3 7-8M15 5h6v6"/></svg>'}
+  {name:'金銀損益計算機',url:'#profit',description:'扣除賣出費用，試算損益、報酬率與打平價。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l5-5 3 3 7-8M15 5h6v6"/></svg>'},
+  {name:'金銀商品比價計算機',url:'#compare',description:'把重量、件數與運費換算成每克成本，比較哪款便宜。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M6 21h12M3 6h18M6 6l-4 9h8L6 6zm12 0-4 9h8l-4-9z"/></svg>'}
 ]
 pages.tools='<ul class="tool-list">'+tools.map(({name,url,description,icon})=>
   '<li><a href="'+url+'">'+(icon||$('#tool svg').outerHTML)+'<span><b>'+name+'</b><small>'+description+'</small></span></a></li>'
@@ -182,7 +183,97 @@ function renderProfit(){
   }
   update()
 }
-const titles={profit:'金銀損益計算機',premium:'金銀溢價計算機',mass:'金銀重量換算',tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
+function compareItem(price,qty,weight,unit,fee){
+  const cost=price*qty+fee
+  const grams=weight*units[unit][1]*qty
+  return {cost,grams,perGram:cost/grams}
+}
+function renderCompare(){
+  const options=units.map(([name])=>'<option>'+name+'</option>').join('')
+  const field=(id,hint,value='')=>'<input id="'+id+'" inputmode="decimal" maxlength="20" autocomplete="off" placeholder="'+hint+'" value="'+value+'">'
+  const cards=['A','B','C'].map((letter,i)=>{
+    const id='cmp-'+i+'-'
+    return '<form id="'+id+'box" autocomplete="off" aria-label="商品 '+letter+'"'+(i===2?' hidden':'')+'>'+
+      '<div class="cmp-head"><strong>商品 '+letter+'</strong><span id="'+id+'unitprice">每克 —</span></div>'+
+      '<div class="pair"><label>每件價格（元）'+field(id+'price','未含運費')+'</label><label>件數'+field(id+'qty','件數','1')+'</label></div>'+
+      '<div class="pair"><label>每件純金屬重量'+field(id+'weight','純金或純銀')+'</label><label>重量單位<select id="'+id+'unit">'+options+'</select></label></div>'+
+      '<label>整筆運費及其他費用（元）'+field(id+'fee','選填，留空視為 0')+'</label>'+
+      '<p class="cmp-summary" id="'+id+'summary"></p>'+
+      (i===2?'<button type="button" class="cmp-remove" id="cmp-remove">移除商品 C</button>':'')+'</form>'
+  }).join('')
+  app.innerHTML='<article class="paper premium compare"><a class="back" href="#tools">‹　工具中心</a><h1>金銀商品比價計算機</h1>'+
+    '<p class="sub">請比較同一種金屬，以新台幣輸入。重量填每件的純金或純銀含量，不含包裝與其他金屬。</p>'+
+    '<div class="cmp-actions"><button id="cmp-demo">帶入銀幣與銀條範例</button><button id="cmp-clear">全部清除</button></div>'+
+    cards+'<button id="cmp-add">＋ 加入商品 C</button>'+
+    '<section class="banner" aria-live="polite"><div>含費用的每克成本</div><output id="cmp-result">等待比價</output><div id="cmp-ranking"></div></section>'+
+    '<details><summary>怎麼比較不同規格？</summary><p>每克成本＝（每件價格 × 件數＋整筆費用）÷（每件純金屬公克數 × 件數）。若標示的是純金屬重量，直接填入，不需再乘純度。</p><p>範例為假設價格。商品 A 是 3 枚各含 1 金衡盎司純銀的銀幣，商品 B 是 1 條含 100 公克純銀的銀條。比較的是每克成本，未計收藏價值或未來回售價格。</p></details></article>'
+  const el=id=>$('#cmp-'+id)
+  const amt=n=>n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})
+  const per=n=>n<0.005?'＜0.01':amt(n)
+  function refresh(){
+    const rows=[],missing=[]
+    for(const [i,letter] of ['A','B','C'].entries()){
+      const item=k=>el(i+'-'+k)
+      if(item('box').hidden)continue
+      let error=''
+      function read(key,label){
+        const input=item(key),n=profitNumber(input.value,key==='fee')
+        const invalid=Number.isNaN(n)||(n!==null&&key!=='fee'&&n<=0)||(key==='qty'&&n!==null&&!Number.isInteger(n))
+        input.setAttribute('aria-invalid',String(invalid))
+        if(invalid&&!error)error=label+(key==='qty'?'請填正整數。':key==='fee'?'請填 0 或正數。':'請填大於 0 的數字。')
+        return n
+      }
+      const price=read('price','價格'),qty=read('qty','件數'),weight=read('weight','重量'),fee=read('fee','費用')
+      const note=item('summary')
+      note.className='cmp-summary'+(error?' error':'')
+      if(error||!price||!qty||!weight){
+        missing.push(letter)
+        item('unitprice').textContent='每克 —'
+        note.textContent=error
+        note.hidden=!error
+        continue
+      }
+      const row=compareItem(price,qty,weight,item('unit').selectedIndex,fee)
+      rows.push({...row,letter})
+      note.hidden=false
+      note.textContent='合計 NT$ '+amt(row.cost)+' · 純重 '+massFormat.format(row.grams)+' 公克'
+      item('unitprice').textContent='每克 NT$ '+per(row.perGram)
+    }
+    if(missing.length){
+      el('result').textContent='等待比價'
+      el('ranking').textContent='請填妥商品 '+missing.join('、')+' 的資料'
+      return
+    }
+    rows.sort((a,b)=>a.perGram-b.perGram)
+    const best=rows[0].perGram
+    const tied=rows.filter(r=>Math.abs(r.perGram-best)<1e-12*best)
+    el('result').textContent=tied.length===rows.length?'每克成本相同':'商品 '+tied.map(r=>r.letter).join('、')+(tied.length>1?' 並列最低':' 每克最便宜')
+    el('ranking').textContent=rows.map(r=>'商品 '+r.letter+'　NT$ '+per(r.perGram)+'／克'+(tied.includes(r)?'':'　多 '+per(r.perGram-best)+' 元')).join('\n')
+  }
+  function third(show){
+    el('2-box').hidden=!show
+    el('add').hidden=show
+    if(!show)el('2-box').reset()
+    refresh()
+  }
+  for(let i=0;i<3;i++){
+    const form=el(i+'-box')
+    form.onsubmit=e=>e.preventDefault()
+    form.oninput=form.onchange=refresh
+  }
+  function clear(){el('0-box').reset();el('1-box').reset();third(false)}
+  el('add').onclick=()=>{third(true);el('2-price').focus()}
+  el('remove').onclick=()=>third(false)
+  el('clear').onclick=clear
+  el('demo').onclick=()=>{
+    clear()
+    el('0-price').value='2000';el('0-qty').value='3';el('0-weight').value='1';el('0-fee').value='60'
+    el('1-price').value='6200';el('1-weight').value='100';el('1-unit').selectedIndex=1
+    refresh()
+  }
+  refresh()
+}
+const titles={compare:'金銀商品比價計算機',profit:'金銀損益計算機',premium:'金銀溢價計算機',mass:'金銀重量換算',tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
 const menuOrder=['home','tools',...Object.keys(sections),'articles','about']
 menu.innerHTML=menuOrder.map(key=>link(key,titles[key])).join('')
 function show(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
@@ -198,12 +289,13 @@ function render(){
 const id=location.hash.slice(1),k=Object.hasOwn(titles,id)?id:'home',story=stories.find(x=>x[0]===k)
 document.title=titles[k]+'｜台灣金銀網'
 show(false)
-if(k==='profit')renderProfit()
+if(k==='compare')renderCompare()
+else if(k==='profit')renderProfit()
 else if(k==='premium')renderPremium()
 else if(k==='mass')renderMass()
 else if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section><nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.5 測試版　·　關於與隱私</a></div>')
-document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'||k==='premium'||k==='profit'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.6 測試版　·　關於與隱私</a></div>')
+document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'||k==='premium'||k==='profit'||k==='compare'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
