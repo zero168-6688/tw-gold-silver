@@ -18,7 +18,8 @@ const stories=[
 const tools=[
   {name:'實體金銀比計算機',url:'calc/index.html',description:'輸入黃金與白銀報價，試算可換多少白銀。'},
   {name:'金銀重量換算',url:'#mass',description:'金衡盎司、公克、公斤、台兩、台錢互換。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M6 8h12l3 13H3Z"/><path d="M9 14h6"/></svg>'},
-  {name:'金銀溢價計算機',url:'#premium',description:'比較商品總價與金屬價值，算出溢價或折價。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/></svg>'}
+  {name:'金銀溢價計算機',url:'#premium',description:'比較商品總價與金屬價值，算出溢價或折價。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/></svg>'},
+  {name:'金銀損益計算機',url:'#profit',description:'扣除賣出費用，試算損益、報酬率與打平價。',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l5-5 3 3 7-8M15 5h6v6"/></svg>'}
 ]
 pages.tools='<ul class="tool-list">'+tools.map(({name,url,description,icon})=>
   '<li><a href="'+url+'">'+(icon||$('#tool svg').outerHTML)+'<span><b>'+name+'</b><small>'+description+'</small></span></a></li>'
@@ -111,7 +112,77 @@ function renderPremium(){
   el('demo').onclick=()=>{form.reset();el('price').value='2200';el('spot').value='2000';refresh()}
   refresh()
 }
-const titles={premium:'金銀溢價計算機',mass:'金銀重量換算',tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
+function profitNumber(raw,optional=false){
+  const s=raw.normalize('NFKC').trim()
+  if(!s)return optional?0:null
+  if(!/^(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(s))return NaN
+  const n=Number(s.replaceAll(',',''))
+  return n<=1e12?n:NaN
+}
+function profitResult(cost,fees,qty,quote){
+  const breakEven=(cost+fees)/qty
+  if(quote===null)return {breakEven}
+  const net=quote*qty-fees
+  const diff=net-cost
+  const gain=Math.abs(diff)<1e-12*Math.max(cost,1)?0:diff
+  return {breakEven,net,gain,rate:gain/cost*100}
+}
+function renderProfit(){
+  const field=(id,hint,value='')=>'<input inputmode="decimal" autocomplete="off" maxlength="20" id="pl-'+id+'" placeholder="'+hint+'" value="'+value+'" aria-describedby="pl-message">'
+  const options=['整筆總價','每枚',...units.map(([name])=>'每'+name)]
+  app.innerHTML='<article class="paper premium profit"><a class="back" href="#tools">‹　工具中心</a><h1>金銀損益計算機</h1>'+
+    '<section class="banner" aria-live="polite"><div id="pl-title">預估損益</div><output id="pl-gain">—</output><div id="pl-rate">輸入成本與回售價即可試算</div>'+
+    '<dl><div><dt>回售淨額</dt><dd id="pl-net">—</dd></div><div><dt id="pl-target">打平總價</dt><dd id="pl-even">—</dd></div></dl></section>'+
+    '<form id="pl-form" autocomplete="off"><label>買入總成本（新台幣）'+field('cost','含買入時的運費、手續費')+'</label>'+
+    '<div class="pair"><label>回售報價（元）'+field('quote','商家收購價')+'</label><label>報價方式<select id="pl-mode">'+options.map(s=>'<option>'+s+'</option>').join('')+'</select></label></div>'+
+    '<label id="pl-qty-row" hidden><span id="pl-label">回售數量</span>'+field('qty','請輸入數量','1')+'</label>'+
+    '<label>賣出費用合計（元）'+field('fees','選填，留空視為 0')+'</label>'+
+    '<p id="pl-message" role="alert" hidden></p><p class="sub">只填這次要賣的部分所對應的買入成本。若報價已扣除費用，請勿重複扣款。</p>'+
+    '<div class="actions"><button id="pl-demo" type="button">帶入銀幣範例</button><button id="pl-clear" type="button">清除</button></div></form>'+
+    '<details><summary>損益與打平價怎麼算？</summary><p>回售淨額＝回售總價－賣出費用。損益＝回售淨額－買入總成本。報酬率＝損益 ÷ 買入總成本 × 100%。</p><p>打平總價＝買入總成本＋賣出費用。若按枚或重量報價，再除以回售數量，得到每單位打平價。打平價向上取至小數點後兩位。</p><p>範例為假設數字。5 枚銀幣買入總成本 10,000 元，每枚回售 2,200 元，扣掉 100 元費用後可拿回 10,900 元，獲利 900 元。</p></details></article>'
+  const el=id=>$('#pl-'+id),form=el('form')
+  const money=n=>'NT$ '+n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})
+  function update(){
+    const mode=el('mode').selectedIndex
+    el('qty-row').hidden=mode===0
+    el('label').textContent=mode===1?'回售數量（枚）':mode>1?'回售重量（'+units[mode-2][0]+'）':'回售數量'
+    el('target').textContent=mode?options[mode]+'打平價':'打平總價'
+    let error=''
+    function read(id,name){
+      const input=el(id),n=profitNumber(input.value,id==='fees')
+      const bad=Number.isNaN(n)||(id==='cost'&&n===0)||(id==='qty'&&n!==null&&(n===0||mode===1&&!Number.isInteger(n)))
+      input.setAttribute('aria-invalid',String(bad))
+      if(bad&&!error)error=name+(id==='qty'&&mode===1?'請填正整數。':id==='cost'||id==='qty'?'請填大於 0 的有效數字。':'請填 0 或正數。')
+      return n
+    }
+    const cost=read('cost','買入總成本'),fees=read('fees','賣出費用'),qty=mode?read('qty','回售數量'):1,quote=read('quote','回售報價')
+    const result=!error&&cost&&qty?profitResult(cost,fees,qty,quote):null
+    el('message').hidden=!error
+    el('message').textContent=error
+    el('title').textContent='預估損益'
+    el('gain').textContent=el('net').textContent='—'
+    el('even').textContent=result?money(Math.ceil(Number((result.breakEven*100).toPrecision(15)))/100):'—'
+    if(!result||quote===null){
+      el('rate').textContent=error?'請檢查輸入欄位':result?'輸入回售報價即可試算損益':'請填寫買入總成本與回售資料'
+      return
+    }
+    const {net,gain,rate}=result
+    el('title').textContent=gain>0?'預估獲利':gain<0?'預估虧損':'損益兩平'
+    el('gain').textContent=money(Math.abs(gain))
+    el('rate').textContent='報酬率 '+(rate>0?'+':'')+rate.toFixed(2)+'%'
+    el('net').textContent=money(net)
+  }
+  form.onsubmit=e=>e.preventDefault()
+  form.oninput=form.onchange=update
+  el('clear').onclick=()=>{form.reset();update()}
+  el('demo').onclick=()=>{
+    form.reset()
+    el('cost').value='10000';el('quote').value='2200';el('mode').selectedIndex=1
+    el('qty').value='5';el('fees').value='100';update()
+  }
+  update()
+}
+const titles={profit:'金銀損益計算機',premium:'金銀溢價計算機',mass:'金銀重量換算',tools:'工具中心',...sections,home:'首頁',articles:'精選文章',about:'關於本站',...Object.fromEntries(stories.map(s=>s.slice(0,2)))}
 const menuOrder=['home','tools',...Object.keys(sections),'articles','about']
 menu.innerHTML=menuOrder.map(key=>link(key,titles[key])).join('')
 function show(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
@@ -127,11 +198,12 @@ function render(){
 const id=location.hash.slice(1),k=Object.hasOwn(titles,id)?id:'home',story=stories.find(x=>x[0]===k)
 document.title=titles[k]+'｜台灣金銀網'
 show(false)
-if(k==='premium')renderPremium()
+if(k==='profit')renderProfit()
+else if(k==='premium')renderPremium()
 else if(k==='mass')renderMass()
 else if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section><nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.4 測試版　·　關於與隱私</a></div>')
-document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'||k==='premium'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V1.5 測試版　·　關於與隱私</a></div>')
+document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'||k==='premium'||k==='profit'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
