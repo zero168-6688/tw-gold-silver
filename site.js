@@ -6,18 +6,24 @@ const bot='https://rate.bot.com.tw/gold/?Lang=zh-TW', mint='https://www.mint.ca/
 const out=(url,title)=>'<a class="out" href="'+url+'" rel="noopener noreferrer" target="_blank">'+title+'</a>'
 const qa=(a,b)=>'<details><summary>'+a+'</summary><p>'+b+'</p></details>'
 const quoteUnits=[['1 公克',1],['1 台錢',3.75],['1 台兩',37.5],['1 金衡盎司',31.1034768]]
-const marketHTML=`<section id="market" aria-label="國際行情">
+const marketBoard=`<section id="market" aria-label="國際行情">
 <div class="board">
 <div class="across"><div><h2>國際金銀現貨參考價</h2><small>美元／金衡盎司</small></div><button id="quote-refresh" type="button">更新</button></div>
 <div class="pair"><div><span class="gold">黃金</span><strong id="q-XAU">—</strong><small id="t-XAU">—</small></div>
 <div><span>白銀</span><strong id="q-XAG">—</strong><small id="t-XAG">—</small></div></div>
-<div class="across band"><b>國際金銀比</b><strong id="intl-ratio">—</strong></div>
-</div>
+<div class="across band"><b>國際金銀比</b><strong id="intl-ratio">—</strong></div>`
+const marketSources=`<div class="src">行情來源　<a href="https://gold-api.com/" target="_blank" rel="noopener noreferrer">Gold API</a> · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a></div>`
+const homeMarket=marketBoard+`
+<div class="across home-fx"><div><b>美元兌新台幣</b><small id="home-fx-time">每日更新</small></div><strong id="home-rate">—</strong></div>
+<div id="quotes-note" role="status"></div>
+<div class="home-source">台灣時間 · ${marketSources}</div>
+</div></section>`
+const marketHTML=marketBoard+`</div>
 <div class="stamp" id="quotes-note" role="status">讀取行情中…</div>
 <div class="convert"><h2>新台幣參考價</h2><div id="fx-basis">讀取換算匯率中…</div><div class="stamp" id="fx-time"></div>
 <table aria-label="金銀台幣換算"><thead><tr><th>重量</th><th>黃金（元）</th><th>白銀（元）</th></tr></thead><tbody id="nt-prices"></tbody></table>
 <div class="src">不含實體商品溢價、買賣價差及手續費。匯率每日更新，僅供換算參考。</div></div>
-<div class="src">行情來源　<a href="https://gold-api.com/" target="_blank" rel="noopener noreferrer">Gold API</a> · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a></div>
+${marketSources}
 </section><h2>台灣實體金銀查價</h2>`
 const quoteFeeds={XAU:'https://api.gold-api.com/price/XAU',XAG:'https://api.gold-api.com/price/XAG',USD:'https://open.er-api.com/v6/latest/USD'}
 const quoteState={},cachePrefix='tw-metals:v1:'
@@ -52,10 +58,18 @@ function showQuotes(){
   const button=$('#quote-refresh')
   button.disabled=busy
   button.textContent=busy?'更新中':'更新'
-  $('#quotes-note').className='stamp'+(problems.length?' warn':'')
-  $('#quotes-note').textContent=(problems.length?problems.join('。')+'。':'')+'台灣時間 · 每 60 秒檢查金銀價，30 秒內沿用快取。'
   const fxBad=quoteState.USD?.error
   const expired=fx&&now-fx.time>48*3600000
+  if($('#home-rate')){
+    $('#home-rate').textContent=fx&&!expired?fx.value.toFixed(4):'—'
+    $('#home-fx-time').textContent=fx?'每日更新 · '+quoteTime.format(fx.time):fxBad?'暫無匯率':'讀取中…'
+    if(expired)problems.push('匯率已過期')
+    else if(fxBad)problems.push(fx?'匯率更新失敗，顯示舊匯率':'暫時無法取得匯率')
+    $('#quotes-note').textContent=problems.join('。')
+    return
+  }
+  $('#quotes-note').className='stamp'+(problems.length?' warn':'')
+  $('#quotes-note').textContent=(problems.length?problems.join('。')+'。':'')+'台灣時間 · 每 60 秒檢查金銀價，30 秒內沿用快取。'
   $('#fx-basis').textContent=fx?'換算依據　1 美元 ≈ '+fx.value.toFixed(4)+' 元':fxBad?'暫無匯率，無法換算':'讀取換算匯率中…'
   $('#fx-time').className='stamp'+(expired||fxBad?' warn':'')
   $('#fx-time').textContent=fx?(expired?'匯率已過期，暫停換算。':fxBad?'更新失敗，沿用先前匯率。':'')+'匯率更新於 '+quoteTime.format(fx.time)+'（台灣時間）':fxBad?'請稍後再試。':''
@@ -108,7 +122,7 @@ prices:marketHTML+'<p>以下連結會另開網站。請核對商品、重量與�
 barsGuide:'<h2>白銀條塊</h2><p>從小克重到公斤裝都有。比較時先看條面標示的重量、成色和鑄造廠，再核對商家的回收規定。</p><h2>黃金條塊</h2><p>同一廠牌可能同時有公克、台兩及金衡盎司規格。保留購買憑證與完整包裝，回售前先查原銷售機構的條件。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜黃金條塊規格與回售'),
 learn:qa('為什麼實體金銀比和國際金銀比不同？','國際金銀比通常採相同重量的市場報價。這裡試算的是賣出黃金、買入白銀，兩筆價格已反映不同的買賣價差及商品溢價。')+qa('金銀比 1：60 代表什麼？','依你輸入的價格，賣掉 1 公克黃金的錢約可買到 60 公克白銀。若只買整枚銀幣，還要按每枚重量取整數。')+qa('金衡盎司與公克怎麼換算？','1 金衡盎司等於 31.1034768 公克。報價若標示 troy oz 或 oz t，請選金衡盎司。')+qa('什麼是溢價？','實體商品價格超過所含金屬參考價值的部分。例如純銀價值為 1,800 元，銀幣售價 1,980 元，溢價為 180 元，約為 10%。')+'<h2>延伸閱讀</h2>'+link('articles','查看全部文章 ›'),
 guide:'<h2>01　確認黃金能否回售</h2><p>核對購買來源、品名、憑證和包裝。確認符合回售條件後，才採用該商品的買入價。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜回售條件')+'<h2>02　核對現貨銀幣</h2><p>確認現金價是單枚還是整管，並確認現貨數量。若報價是一管 20 枚，每枚 1 金衡盎司，計算機應填整管總價和 20 金衡盎司。</p><h2>03　核算實際可買數量</h2><p>例如賣金取得 120,000 元，扣掉 100 元運費後，若每枚銀幣 2,000 元，可買 59 枚，剩 1,900 元。計算機的重量比未自動扣除運費。</p>'+out('https://truney.com/sell-us','TRUNEY｜回收品項與條件'),
-about:'<p>台灣金銀網 V2.3 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。開啟行情頁時，瀏覽器會連線至 Gold API 及 ExchangeRate-API，對方可接收 IP 等連線資訊。公開報價會暫存在此瀏覽器，行情請求不含您輸入的金額或持有數量。網站代管服務可能處理連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
+about:'<p>台灣金銀網 V2.3.1 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。開啟首頁或行情頁時，瀏覽器會連線至 Gold API 及 ExchangeRate-API，對方可接收 IP 等連線資訊。公開報價會暫存在此瀏覽器，行情請求不含您輸入的金額或持有數量。網站代管服務可能處理連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
 const stories=[
 ['bars','銀幣與銀條怎麼選？','photo','<p>比較兩件商品時，先寫下每件的純銀重量和現金總價，再看自己希望一次買賣多少。</p><h2>用相同重量比較</h2><p>假設 1 金衡盎司銀幣售價 2,000 元，每克約 64.30 元。另一款 100 公克銀條售價 6,000 元，每克為 60 元。這組例子中，銀條每克便宜約 4.30 元。</p><h2>留意日後如何出售</h2><p>持有多枚小銀幣，可以按枚出售。單根大銀條通常需要整根交易。若考慮日後分批出售，可先問商家接受哪些品牌、如何估價，以及是否要求原包裝。</p><p>最後把運費和可能的檢測費算進去，再比較相同預算實際能買到的重量。</p>'],
 ['weight','黃金一錢等於幾公克？','thumb','<p>台灣常用的 1 台錢等於 3.75 公克，10 台錢為 1 台兩，也就是 37.5 公克。</p><h2>看到每錢報價怎麼算？</h2><p>假設每台錢 15,000 元，除以 3.75 後就是每公克 4,000 元。若手上的黃金重 2 台錢，試算時填總價 30,000 元、重量 2、單位台錢。</p><h2>常見重量速查</h2><p>1 台分 ＝ 0.375 公克<br>5 台錢 ＝ 18.75 公克<br>1 台兩 ＝ 37.5 公克<br>1 金衡盎司 ≈ 8.2943 台錢</p>'],
@@ -484,9 +498,9 @@ else if(k==='compare')renderCompare()
 else if(k==='profit')renderProfit()
 else if(k==='premium')renderPremium()
 else if(k==='mass')renderMass()
-else if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section><nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
+else if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section>'+homeMarket+'<nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V2.3 測試版　·　關於與隱私</a></div>')
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V2.3.1 測試版　·　關於與隱私</a></div>')
 document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'||k==='premium'||k==='profit'||k==='compare'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 syncMarket();window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
