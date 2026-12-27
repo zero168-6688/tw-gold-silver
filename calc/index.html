@@ -17,27 +17,64 @@ html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .bar a[aria-current]{font-weight:750;color:#005535}
 .bar a[aria-current] svg{stroke-width:2.4}
 @media(max-width:370px){section{padding:14px 10px}div.row{grid-template-columns:1.25fr .8fr 1.35fr;gap:5px}select{padding:0}}
+.directions{display:flex;padding:4px;border-radius:14px;background:#e4ebe5;margin-top:14px}
+.directions button{flex:1;font-size:16px;font-weight:650;color:#254d40;background:transparent;border:0;cursor:pointer;min-height:44px}
+.directions [aria-pressed=true]{background:#14513c;color:white}
+#explain{font-size:15px;color:#21463c;line-height:1.6;margin:10px 2px}
+h2 small{font-weight:500;font-size:14px}
+#cards{display:flex;flex-direction:column;gap:14px;margin:14px 0}
+#cards section,article{margin:0}
 </style>
-<main><a href="../#tools" style="display:inline-block;color:#14513c;text-decoration:none;font-weight:600;padding:8px 0 14px">‹　工具中心</a><header><h1>台灣實體金銀比</h1><small>V1.2</small></header>
-<article aria-live=polite>金銀比<strong id=result>—</strong><div id=hint></div></article>
+<main><a href="../#tools" style="display:inline-block;color:#14513c;text-decoration:none;font-weight:600;padding:8px 0 14px">‹　工具中心</a><header><h1>台灣實體金銀比</h1><small>V1.3</small></header>
+<div class="directions" role="group" aria-label="換算方向"><button id="gs" aria-pressed="true">金換銀</button><button id="sg" aria-pressed="false">銀換金</button></div>
+<p id="explain" aria-live="polite"></p>
+<article aria-live=polite>金銀比（黃金：白銀）<strong id=result>—</strong><div id=hint></div></article>
 <div id=cards></div>
 <footer><span id=save></span><button id=clear>清除資料</button></footer>
-<details><summary>計算方式與資料儲存</summary>
+<details><summary>兩種方向怎麼填？</summary>
+<p>金換銀：你把黃金賣回給商家，拿到的錢再買白銀。黃金填商家買進價，白銀填商家賣出價。</p>
+<p>銀換金：你把白銀賣回給商家，拿到的錢再買黃金。白銀填商家買進價，黃金填商家賣出價。</p>
+<p>商家買進價就是你的回售價，商家賣出價就是你的買入價。切換方向時，請重新確認報價。</p>
 <p>輸入各筆報價的總額與對應純金屬重量。金銀比＝每克金價 ÷ 每克銀價。以相同幣別計算，未另扣運費或手續費。</p>
 <p>1 金衡盎司＝31.1034768 克，1 台兩＝37.5 克，1 台錢＝3.75 克。結果四捨五入至小數第 2 位。</p>
-<p>只在此瀏覽器或主畫面 App 記住最後一次輸入，兩者可能分開儲存。清除網站資料會移除紀錄及離線快取。</p></details>
+<p>只在此瀏覽器或主畫面 App 分別記住兩個方向的輸入，兩者可能分開儲存。清除網站資料會移除紀錄及離線快取。</p></details>
 <small id=status>正在準備離線功能…</small></main>
 <div class="dock"><nav class="bar" aria-label="主要導覽"><a href="../#home"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>首頁</a><a href="../#tools" id="tool" aria-current="page"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.5"/></svg>工具</a><a href="../#articles"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>文章</a></nav></div>
 <script>
 const el=id=>document.getElementById(id),key='tw-ratio-v1:'+new URL('../',location.href).pathname;
 for(const [i,name] of [[0,'黃金'],[1,'白銀']]){
-el('cards').insertAdjacentHTML('beforeend','<section><h2><b>'+name+'</b></h2><div class="row"><label>總價（元）<input inputmode="decimal" placeholder="新台幣" maxlength="18"></label><label>重量<input inputmode="decimal" value="1" maxlength="16"></label><label>單位<select><option value="31.1034768">金衡盎司</option><option value="1">公克</option><option value="3.75">台錢</option><option value="37.5">台兩</option><option value="1000">公斤</option></select></label></div><p id="p'+i+'"></p></section>')
+el('cards').insertAdjacentHTML('beforeend','<section><h2><b>'+name+'</b><small id="role'+i+'"></small></h2><div class="row"><label>總價（元）<input inputmode="decimal" placeholder="新台幣" maxlength="18"></label><label>重量<input inputmode="decimal" value="1" maxlength="16"></label><label>單位<select><option value="31.1034768">金衡盎司</option><option value="1">公克</option><option value="3.75">台錢</option><option value="37.5">台兩</option><option value="1000">公斤</option></select></label></div><p id="p'+i+'"></p></section>')
 }
 const fields=[...document.querySelectorAll('input,select')],fmt=x=>x.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
 function num(s){s=s.normalize('NFKC').trim();return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(s)?Number(s.replaceAll(',','')):NaN}
+const blank=()=>['','1','31.1034768','','1','31.1034768'];
+const quotes=[blank(),blank()],keys=[key,key+':sg'];
+let reverse=0;
+try{
+  reverse=localStorage.getItem(key+':direction')==='sg'?1:0;
+  keys.forEach((k,i)=>{
+    const a=JSON.parse(localStorage.getItem(k));
+    if(Array.isArray(a)&&a.length===6&&a.every(x=>typeof x==='string'))quotes[i]=a;
+  })
+}catch{}
+function choose(dir){
+  reverse=dir;
+  el('gs').setAttribute('aria-pressed',String(!dir));
+  el('sg').setAttribute('aria-pressed',String(!!dir));
+  el('explain').textContent=dir?'賣出白銀、買入黃金。請填白銀回售價和黃金買入價。':'賣出黃金、買入白銀。請填黃金回售價和白銀買入價。';
+  for(let i=0;i<2;i++){
+    el('role'+i).textContent=i===dir?'你賣出 · 商家買進價':'你買入 · 商家賣出價';
+    fields[i*3].setAttribute('aria-label',(i?'白銀':'黃金')+(i===dir?'回售總價（元）':'買入總價（元）'));
+  }
+  if(dir)el('cards').prepend(el('role1').closest('section'));
+  else el('cards').prepend(el('role0').closest('section'));
+  fields.forEach((f,i)=>f.value=quotes[dir][i]);
+  update()
+}
 function update(){
 let values=fields.map(f=>f.value),bad=false;
-try{localStorage.setItem(key,JSON.stringify(values));el('save').textContent='已在本機記住輸入'}catch{el('save').textContent='無法儲存，仍可計算'}
+quotes[reverse]=values;
+try{localStorage.setItem(keys[reverse],JSON.stringify(values));localStorage.setItem(key+':direction',reverse?'sg':'gs');el('save').textContent='已在本機記住輸入'}catch{el('save').textContent='無法儲存，仍可計算'}
 let prices=[0,3].map((k,i)=>{
 let [a,w,u]=values.slice(k,k+3).map(num);
 let invalid=!(w>0&&u>0)||!!values[k]&&!(a>0);bad||=invalid;
@@ -46,11 +83,17 @@ el('p'+i).textContent=invalid?'請輸入大於 0 的有效數字':x>0?'每克 NT
 let r=prices[0]/prices[1];
 el('result').textContent=r>0?'1 : '+fmt(r):'—';
 const unit=fields[2].selectedOptions[0].textContent;
-el('hint').textContent=r>0?'1 '+unit+'黃金約可換 '+fmt(r)+' '+unit+'白銀':bad?'請檢查下方欄位':'輸入兩筆報價即可換算'
+el('hint').textContent=r>0?(reverse?'約需 '+fmt(r)+' '+unit+'白銀，才能買入 1 '+unit+'黃金':'1 '+unit+'黃金約可換 '+fmt(r)+' '+unit+'白銀'):bad?'請檢查下方欄位':'輸入兩筆報價即可換算'
 }
-try{let data=JSON.parse(localStorage.getItem(key));if(data?.length===6)fields.forEach((f,i)=>f.value=data[i])}catch{}
-el('cards').oninput=el('cards').onchange=update;update();
-el('clear').onclick=()=>{if(confirm('清除兩筆報價並重設重量？')){fields.forEach((f,i)=>f.value=['','1','31.1034768'][i%3]);update();try{localStorage.removeItem(key)}catch{}el('save').textContent='已清除輸入'}};
+el('gs').onclick=()=>choose(0);
+el('sg').onclick=()=>choose(1);
+el('cards').oninput=el('cards').onchange=update;
+choose(reverse);
+el('clear').onclick=()=>{
+  if(!confirm('清除金換銀和銀換金的所有報價並重設重量？'))return;
+  quotes[0]=blank();quotes[1]=blank();choose(reverse);
+  try{keys.forEach(k=>localStorage.removeItem(k));localStorage.removeItem(key+':direction');el('save').textContent='已清除兩個方向的輸入'}catch{el('save').textContent='請檢查瀏覽器儲存設定'}
+};
 (async()=>{try{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;el('status').textContent='✓ 離線功能已就緒'}catch{el('status').textContent='離線功能未啟用，請用 HTTPS 網址開啟'}})()
 </script></html>
 
