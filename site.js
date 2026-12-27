@@ -184,12 +184,37 @@ function syncMarket(){
 }
 document.addEventListener('visibilitychange',syncMarket)
 window.addEventListener('pagehide',stopQuotes)
+const guideSteps=[
+  ['購買前，先確認總價',[
+    '核對賣家與收款人。若對方臨時換帳號，先用官網公布的電話查證。',
+    '確認品名、年份、純度、每件含金或含銀量，以及報價是單枚、整管或整箱。',
+    '問清楚現貨數量、報價有效時間、含運總價、交貨方式，以及日後回收的條件。'
+  ],'<p>一管 20 枚銀幣，每枚含銀 1 金衡盎司。用整管總價試算金銀比時，白銀重量就填 20 金衡盎司。</p>'+link('compare','比較含運成本 ›')],
+  ['驗貨時，核對實物',[
+    '對照同年份、同版本的官方圖片和規格，查看圖案、刻字、邊緣與尺寸。',
+    '檢查封裝是否破損。若商品和證書都有序號，逐碼核對，並保留發票或收據。',
+    '若實物和規格不符，先暫停交易，請可信賴的專業機構檢測。'
+  ],'<p>外觀、重量和包裝相符仍無法保證真品。先確認拆封是否影響回售，避免自行刮磨或酸測。</p>'+link('atlas','查金銀圖鑑與規格 ›')+out('https://www.perthmint.com/customer-care/scams-and-counterfeits/tips-for-avoiding-fake-coins-and-bars','伯斯鑄幣廠｜防偽提醒（英文）')],
+  ['回售前，算清實收金額',[
+    '先問回收方是否接受這款商品、購買來源及目前品況，再確認要帶的證件與憑證。',
+    '查同一規格的買進價。問清楚何時定價、檢測是否拆封、有哪些扣費，以及何時付款。',
+    '確認檢測結果和扣費後的實收金額再成交。收款時自行核對到帳紀錄，保留交易明細。'
+  ],'<p>例如向臺銀回售符合條件的黃金條塊，需備妥身分證件和原收據或統一發票正本，商品外觀也須符合規定。其他商家另有收購範圍。</p>'+link('profit','試算回售損益 ›')+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜黃金條塊回售條件')+out('https://www.truney.com/en/sell-us','TRUNEY｜回收品項與條件')]
+]
+const guideHTML='<div class="trade-guide"><aside><strong>對方要求先匯款才能收款？</strong><p>先停止操作。不要點對方傳來的收款連結，也不要提供簡訊驗證碼。有疑問可撥 165 查證。</p></aside>'+
+  '<p class="hint">依交易情境勾選已核對的項目。離開本頁後，勾選紀錄會清除。</p>'+
+  guideSteps.map(([title,items,extra],i)=>'<section><h2>0'+(i+1)+'　'+title+'</h2><div class="checks">'+items.map(item=>'<label><input type="checkbox" autocomplete="off"><span>'+item+'</span></label>').join('')+'</div>'+extra+'</section>').join('')+
+  '<h2>04　遇到疑似詐騙怎麼辦？</h2>'+
+  '<details><summary>買家傳來付款截圖，催我寄貨</summary><p>先自行開啟銀行或交易平台的官方 App 查帳。若沒有入帳，暫停出貨。不要跟著對方提供的客服連結操作 ATM 或網銀。</p></details>'+
+  '<details><summary>已經匯款或提供驗證碼</summary><p>立即透過銀行官方客服通報，請銀行協助處理帳戶或卡片風險。撥 165 尋求協助並儘速報警，保留對話、網址、對方帳號及轉帳紀錄。</p></details>'+
+  out('https://165.npa.gov.tw/','警政署｜165 全民防騙網')+
+  '<h2>賣金換銀，實際能買幾枚？</h2><p>假設賣金實收 120,000 元，先留 100 元運費，剩下 119,900 元。每枚銀幣 2,000 元，單枚購買最多可買 59 枚，餘 1,900 元。若只賣整管，每管 20 枚，同樣預算只能買 2 管，共 40 枚。</p><p>下方計算機顯示重量比，運費和整管限制需另外計算。</p></div>'
 const pages={
 prices:marketHTML+'<p>以下連結會另開網站。請核對商品、重量與報價時間，再回來手動輸入。</p><h2>賣出黃金</h2><p>查找手上那款實體黃金的「本行買入」價格。黃金存摺與實體條塊分別報價。</p>'+out(bot,'臺灣銀行｜新臺幣黃金牌價')+'<h2>買入白銀</h2><p>選擇現貨銀幣或銀條，記下同一規格的現金賣出總價。下方提供不同商家的查價入口。</p>'+out('https://truney.com/','TRUNEY｜貴金屬商品')+out('https://shiny.com.tw/buy/live-board','Shiny｜白銀行情'),
 barsGuide:'<h2>白銀條塊</h2><p>從小克重到公斤裝都有。比較時先看條面標示的重量、成色和鑄造廠，再核對商家的回收規定。</p><h2>黃金條塊</h2><p>同一廠牌可能同時有公克、台兩及金衡盎司規格。保留購買憑證與完整包裝，回售前先查原銷售機構的條件。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜黃金條塊規格與回售'),
 learn:learnHTML,
-guide:'<h2>01　確認黃金能否回售</h2><p>核對購買來源、品名、憑證和包裝。確認符合回售條件後，才採用該商品的買入價。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜回售條件')+'<h2>02　核對現貨銀幣</h2><p>確認現金價是單枚還是整管，並確認現貨數量。若報價是一管 20 枚，每枚 1 金衡盎司，計算機應填整管總價和 20 金衡盎司。</p><h2>03　核算實際可買數量</h2><p>例如賣金取得 120,000 元，扣掉 100 元運費後，若每枚銀幣 2,000 元，可買 59 枚，剩 1,900 元。計算機的重量比未自動扣除運費。</p>'+out('https://truney.com/sell-us','TRUNEY｜回收品項與條件'),
-about:'<p>台灣金銀網 V2.5.0 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。開啟首頁或行情頁時，瀏覽器會連線至 Gold API 及 ExchangeRate-API，對方可接收 IP 等連線資訊。公開報價會暫存在此瀏覽器，行情請求不含您輸入的金額或持有數量。網站代管服務可能處理連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
+guide:guideHTML,
+about:'<p>台灣金銀網 V2.6.0 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。開啟首頁或行情頁時，瀏覽器會連線至 Gold API 及 ExchangeRate-API，對方可接收 IP 等連線資訊。公開報價會暫存在此瀏覽器，行情請求不含您輸入的金額或持有數量。網站代管服務可能處理連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
 const stories=[
 ['bars','銀幣與銀條怎麼選？','photo','<p>比較兩件商品時，先寫下每件的純銀重量和現金總價，再看自己希望一次買賣多少。</p><h2>用相同重量比較</h2><p>假設 1 金衡盎司銀幣售價 2,000 元，每克約 64.30 元。另一款 100 公克銀條售價 6,000 元，每克為 60 元。這組例子中，銀條每克便宜約 4.30 元。</p><h2>留意日後如何出售</h2><p>持有多枚小銀幣，可以按枚出售。單根大銀條通常需要整根交易。若考慮日後分批出售，可先問商家接受哪些品牌、如何估價，以及是否要求原包裝。</p><p>最後把運費和可能的檢測費算進去，再比較相同預算實際能買到的重量。</p>'],
 ['weight','黃金一錢等於幾公克？','thumb','<p>台灣常用的 1 台錢等於 3.75 公克，10 台錢為 1 台兩，也就是 37.5 公克。</p><h2>看到每錢報價怎麼算？</h2><p>假設每台錢 15,000 元，除以 3.75 後就是每公克 4,000 元。若手上的黃金重 2 台錢，試算時填總價 30,000 元、重量 2、單位台錢。</p><h2>常見重量速查</h2><p>1 台分 ＝ 0.375 公克<br>5 台錢 ＝ 18.75 公克<br>1 台兩 ＝ 37.5 公克<br>1 金衡盎司 ≈ 8.2943 台錢</p>'],
@@ -592,7 +617,7 @@ else if(k==='premium')renderPremium()
 else if(k==='mass')renderMass()
 else if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section>'+homeMarket+'<nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V2.5.0 測試版　·　關於與隱私</a></div>')
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V2.6.0 測試版　·　關於與隱私</a></div>')
 document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'||k==='premium'||k==='profit'||k==='compare'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 syncMarket();window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
