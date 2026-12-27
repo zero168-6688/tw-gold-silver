@@ -10,7 +10,7 @@ prices:'<p>以下連結會另開網站。請核對商品、重量與報價時間
 barsGuide:'<h2>白銀條塊</h2><p>從小克重到公斤裝都有。比較時先看條面標示的重量、成色和鑄造廠，再核對商家的回收規定。</p><h2>黃金條塊</h2><p>同一廠牌可能同時有公克、台兩及金衡盎司規格。保留購買憑證與完整包裝，回售前先查原銷售機構的條件。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜黃金條塊規格與回售'),
 learn:qa('為什麼實體金銀比和國際金銀比不同？','國際金銀比通常採相同重量的市場報價。這裡試算的是賣出黃金、買入白銀，兩筆價格已反映不同的買賣價差及商品溢價。')+qa('金銀比 1：60 代表什麼？','依你輸入的價格，賣掉 1 公克黃金的錢約可買到 60 公克白銀。若只買整枚銀幣，還要按每枚重量取整數。')+qa('金衡盎司與公克怎麼換算？','1 金衡盎司等於 31.1034768 公克。報價若標示 troy oz 或 oz t，請選金衡盎司。')+qa('什麼是溢價？','實體商品價格超過所含金屬參考價值的部分。例如純銀價值為 1,800 元，銀幣售價 1,980 元，溢價為 180 元，約為 10%。')+'<h2>延伸閱讀</h2>'+link('articles','查看全部文章 ›'),
 guide:'<h2>01　確認黃金能否回售</h2><p>核對購買來源、品名、憑證和包裝。確認符合回售條件後，才採用該商品的買入價。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜回售條件')+'<h2>02　核對現貨銀幣</h2><p>確認現金價是單枚還是整管，並確認現貨數量。若報價是一管 20 枚，每枚 1 金衡盎司，計算機應填整管總價和 20 金衡盎司。</p><h2>03　核算實際可買數量</h2><p>例如賣金取得 120,000 元，扣掉 100 元運費後，若每枚銀幣 2,000 元，可買 59 枚，剩 1,900 元。計算機的重量比未自動扣除運費。</p>'+out('https://truney.com/sell-us','TRUNEY｜回收品項與條件'),
-about:'<p>台灣金銀網 V2.0 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。網站代管服務可能處理登入及連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
+about:'<p>台灣金銀網 V2.1 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。網站代管服務可能處理登入及連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
 const stories=[
 ['bars','銀幣與銀條怎麼選？','photo','<p>比較兩件商品時，先寫下每件的純銀重量和現金總價，再看自己希望一次買賣多少。</p><h2>用相同重量比較</h2><p>假設 1 金衡盎司銀幣售價 2,000 元，每克約 64.30 元。另一款 100 公克銀條售價 6,000 元，每克為 60 元。這組例子中，銀條每克便宜約 4.30 元。</p><h2>留意日後如何出售</h2><p>持有多枚小銀幣，可以按枚出售。單根大銀條通常需要整根交易。若考慮日後分批出售，可先問商家接受哪些品牌、如何估價，以及是否要求原包裝。</p><p>最後把運費和可能的檢測費算進去，再比較相同預算實際能買到的重量。</p>'],
 ['weight','黃金一錢等於幾公克？','thumb','<p>台灣常用的 1 台錢等於 3.75 公克，10 台錢為 1 台兩，也就是 37.5 公克。</p><h2>看到每錢報價怎麼算？</h2><p>假設每台錢 15,000 元，除以 3.75 後就是每公克 4,000 元。若手上的黃金重 2 台錢，試算時填總價 30,000 元、重量 2、單位台錢。</p><h2>常見重量速查</h2><p>1 台分 ＝ 0.375 公克<br>5 台錢 ＝ 18.75 公克<br>1 台兩 ＝ 37.5 公克<br>1 金衡盎司 ≈ 8.2943 台錢</p>'],
@@ -309,6 +309,11 @@ const bars=[
    [['最低總重','10.000 公克'],['含金量','約 0.322 金衡盎司'],['最大長 × 寬','26 × 16 毫米']],'正面是天鵝標誌，背面有袋鼠圖案。檢視封裝邊緣是否有拆封痕跡，不必拆開卡片。','以 10 公克規格作概算。官網的盎司數經過四捨五入，精算時以證書所列的純金公克數為準。'],
   ['perth-1oz','澳洲袋鼠壓鑄金條','金','1 金衡盎司','99.99','伯斯鑄幣廠','https://www.perthmint.com/shop/bullion/minted-bars/kangaroo-1oz-minted-gold-bar',
    [['最低總重','31.107 公克'],['含金量','1 金衡盎司'],['最大長 × 寬','41.6 × 24.6 毫米']],'同系列有多種重量，先核對包裝與條面的盎司標記，再對照天鵝及袋鼠圖案。','每件填 1，單位選金衡盎司。最低總重包含其他微量金屬，請以含金量計算。'],
+  ["pamp-fortuna-gold-1oz","PAMP 幸運女神金條","金","1 金衡盎司","99.99","PAMP","https://www.pamp.com/product/minted-ingots/lady-fortunatm-gold-minted-bar-1-oz",[["系列","Lady Fortuna"],["尺寸","24 × 41 毫米"],["厚度","1.73 毫米"]],"包裝卡內附檢驗證明。比對時先找幸運女神圖案，再確認是 1 oz 版，同系列也有其他重量。","每件填 1，單位選金衡盎司。若購買兩條，件數選 2，價格填單條價格。"],
+  ["valcambi-gold-50","Valcambi 分割金條","金","50 公克","99.99","Valcambi","https://valcambi.com/product/combibar/",[["系列","CombiBar™"],["分格","50 格 × 1 公克"],["整片尺寸","74 × 52.5 毫米"]],"整片含純金 50 公克。若只買其中幾格，核對剩餘格數及每格的重量標示。","整片報價就填每件 50 公克、1 件。按格報價就填每件 1 公克，件數填實際格數，價格填每格單價。"],
+  ["kinebar-gold-10","Argor-Heraeus 幻彩金條","金","10 公克","99.99","Argor-Heraeus","https://www.argor-heraeus.com/en/products-and-services/products/cast-and-minted-bars/10g-au-minted-kinebar-999.9/",[["系列","Kinebar®"],["尺寸","31.5 × 18.5 毫米"],["厚度","1 毫米"]],"金條背面的 KINEGRAM 光學圖案會隨角度變化。尺寸指金條本體，不含外面的檢驗卡。","按 10 公克規格概算時，每件填 10，單位選公克。若證書另列純金重量，請優先採用。"],
+  ["kinebar-gold-1oz","Argor-Heraeus 幻彩金條","金","1 金衡盎司","99.99","Argor-Heraeus","https://www.argor-heraeus.com/en/products-and-services/products/cast-and-minted-bars/1oz-au-minted-kinebar-999.9/",[["系列","Kinebar®"],["包裝","透明封裝與檢驗卡"]],"這款與 10 公克版都有幻彩圖案。比價前請核對條面上的 1 oz 標記與檢驗卡。","每件填 1，單位選金衡盎司。若要和 10 公克版比較，兩款可分別使用不同重量單位。"],
+  ["rcm-gold-2026","加拿大皇家鑄幣廠金條","金","1 金衡盎司","99.99","加拿大皇家鑄幣廠","https://www.mint.ca/en/shop/coins/2026/2026-1-oz-9999-pure-gold-bar-bullion",[["版本","2026 年版"]],"2026 年版調整了霧面處理，讓雕刻圖案與光滑底面更容易區分。請用同年份的官方圖比對。","每件填 1，單位選金衡盎司。若報價為整批總價，先除以條數再填每件價格。"],
   ['royal-1oz','英國不列顛與自由女神銀條','銀','1 金衡盎司','99.99','英國皇家鑄幣廠','https://www.royalmint.com/invest/bullion/bullion-bars/silver-bars/britannia-and-liberty-1oz-silver-bullion-bar/',
    [['含銀量','1 金衡盎司'],['長 × 寬','35 × 35 毫米']],'這款 Britannia and Liberty 是正方形銀條，比對商品時請核對兩位女神的主題與外形。','每件填 1，單位選金衡盎司。若同時買多條，另填件數。'],
   ['royal-100g','英國不列顛銀條','銀','100 公克','99.9','英國皇家鑄幣廠','https://www.royalmint.com/britannia/bullion/britannia-bar-100g-minted-silver/',
@@ -316,7 +321,12 @@ const bars=[
   ['royal-10oz','英國不列顛銀條','銀','10 金衡盎司','99.9','英國皇家鑄幣廠','https://www.royalmint.com/britannia/bullion/britannia-10-oz-silver-minted-bar/',
    [['含銀量','10 金衡盎司'],['長 × 寬','90.02 × 51.92 毫米']],'同系列的 100 公克及 10 金衡盎司款外觀相近，請核對重量單位與長寬。','每件填 10，單位選金衡盎司。若購買一條，件數填 1。'],
   ['perth-1kg','澳洲伯斯澆鑄銀條','銀','1 公斤','99.99','伯斯鑄幣廠','https://www.perthmint.com/shop/bullion/cast-bars/perth-mint-1-kilo-silver-cast-bar',
-   [['含銀量','約 32.151 金衡盎司'],['最低總重','1,000.2 公克'],['最大長 × 寬','99 × 49 毫米']],'伯斯鑄幣廠自 2023 年 5 月起更新標記。澆鑄銀條的表面紋理與邊緣形狀可能略有不同。','每件可填 1，單位選公斤，按標稱含銀量概算。請勿把最低總重當成純銀重量。']
+   [['含銀量','約 32.151 金衡盎司'],['最低總重','1,000.2 公克'],['最大長 × 寬','99 × 49 毫米']],'伯斯鑄幣廠自 2023 年 5 月起更新標記。澆鑄銀條的表面紋理與邊緣形狀可能略有不同。','每件可填 1，單位選公斤，按標稱含銀量概算。請勿把最低總重當成純銀重量。'],
+  ["valcambi-silver-100","Valcambi 分割銀條","銀","100 公克","99.9","Valcambi","https://valcambi.com/product/combibar/",[["系列","CombiBar™"],["分格","100 格 × 1 公克"]],"同樣重 100 公克的分割銀條還有 10 格、每格 10 公克的版本。此頁收錄的是 100 格版。","整片報價就填每件 100 公克、1 件。若按格購買 5 格，就填每件 1 公克、5 件，價格填每格單價。"],
+  ["rcm-silver-2026","加拿大皇家鑄幣廠銀條","銀","1 金衡盎司","99.99","加拿大皇家鑄幣廠","https://www.mint.ca/en/shop/coins/2026/pure-silver-bar-in-proudly-canadian-packaging-1-oz-99-99-pure-silver-2026-premium-bullion",[["版本","2026 年 Proudly Canadian"],["尺寸","49.8 × 28.6 毫米"]],"此款採用 Proudly Canadian 主題包裝。比價時可對照相同含銀量的普通版，看包裝版本的每克價差。","每件填 1，單位選金衡盎司。若售價已含包裝費，不用再把它填入其他費用。"],
+  ["heraeus-silver-1oz","賀利氏壓鑄銀條","銀","1 金衡盎司","99.99","Heraeus","https://www.heraeus-gold.de/1-oz-silberbarren-gepraegt-87893031",[["尺寸","49.7 × 28.5 毫米"],["厚度","2.2 毫米"]],"此款為單條封裝。外形與其他品牌的 1 盎司銀條相近，核對時請一併查看品牌及 999.9 成色標記。","每件填 1，單位選金衡盎司。同一筆訂單的運費只填一次。"],
+  ["heraeus-silver-100","賀利氏壓鑄銀條","銀","100 公克","99.99","Heraeus","https://www.heraeus-precious-metals.com/en/precious-metal-trading/precious-metals-as-investment/precious-metal-bars/",[["製作方式","壓鑄"],["包裝","透明封裝"]],"賀利氏的壓鑄銀條有 1 金衡盎司與 100 公克等規格，請核對包裝內的重量標記。","按標示規格概算時填 100 公克。若同時購買多條，件數另填，勿將整批重量填入每件重量。"],
+  ["heraeus-silver-1kg","賀利氏澆鑄銀條","銀","1 公斤","99.99","Heraeus","https://www.heraeus-precious-metals.com/en/precious-metal-trading/precious-metals-as-investment/precious-metal-bars/",[["製作方式","澆鑄"],["重量換算","1,000 公克"]],"同品牌也有 250 公克、500 公克等澆鑄規格，核對重量時請看條面標記。","按標示規格概算時填 1 公斤或 1,000 公克，兩者擇一。若證書另列純銀重量，請優先採用。"]
 ]
 const filters={atlas:'全部','atlas-gold':'金幣','atlas-silver':'銀幣','atlas-gold-bars':'金條','atlas-silver-bars':'銀條'}
 const catalogTitles=Object.fromEntries([...catalog.map(([id,name])=>[id,name]),...bars.map(([id,name,,size])=>[id,name+' · '+size])])
@@ -348,7 +358,7 @@ function renderAtlas(key){
     const rows=catalog.filter(c=>key==='atlas'||selected===c[2]+'幣')
     const pieces=bars.filter(b=>key==='atlas'||selected===b[2]+'條')
     html=back('home','回首頁')+'<h1>金銀圖鑑</h1><nav aria-label="金屬分類">'+Object.entries(filters).map(([id,title])=>'<a href="#'+id+'" '+(key===id?'aria-current="page"':'')+'>'+title+'</a>').join('')+'</nav>'+
-      (pieces.length?'<h2>金銀條塊 · 共 '+pieces.length+' 款</h2>'+pieces.map(([id,name,metal,size,purity])=>'<a class="entry ingot" href="#'+id+'">'+badge(metal)+'<span><b>'+name+'</b><small>'+size+' · 純度 '+purity+'%</small></span></a>').join(''):'')+
+      (pieces.length?'<h2>'+(key==='atlas'?'金銀條塊':selected)+' · 共 '+pieces.length+' 款</h2>'+pieces.map(([id,name,metal,size,purity])=>'<a class="entry ingot" href="#'+id+'">'+badge(metal)+'<span><b>'+name+'</b><small>'+size+' · 純度 '+purity+'%</small></span></a>').join(''):'')+
       (rows.length?'<h2>投資幣 · 共 '+rows.length+' 款</h2><p class="intro">點選幣種查看面額、直徑及規格來源。</p>'+
       rows.map(item=>{const [id,name,metal,purity]=item;const {edition,amount}=coinSpec(item);return '<a class="entry" href="#'+id+'">'+badge(metal)+'<span><b>'+name+'</b><small>'+(edition.startsWith('2026')?'2026 · ':'')+amount+' · 純度 '+purity+'%</small></span></a>'}).join(''):'')+
       (pieces.length?pages.barsGuide.split(/(?=<h2>)/).filter(x=>key==='atlas'||x.startsWith('<h2>'+(selected==='金條'?'黃金':'白銀'))).join(''):'')
@@ -378,7 +388,7 @@ else if(k==='premium')renderPremium()
 else if(k==='mass')renderMass()
 else if(k==='home')app.innerHTML='<section class="banner"><div class="data">實體金銀比'+ratio()+'</div>'+calc+'</section><nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V2.0 測試版　·　關於與隱私</a></div>')
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V2.1 測試版　·　關於與隱私</a></div>')
 document.querySelectorAll('.bar a').forEach(a=>{if(a.hash===(k==='tools'||k==='mass'||k==='premium'||k==='profit'||k==='compare'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
