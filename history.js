@@ -132,6 +132,21 @@
       return '<tr><th scope="row">'+d.slice(2).replaceAll('-','/')+'</th>'+(q?'<td>'+number(q.gold)+'</td><td>'+number(q.silver)+'</td><td>'+number(q.ratio)+'</td>':'<td colspan="3">'+(loading?'讀取中':'無資料')+'</td>')+'</tr>'
     }).reverse().join('')
   }
+  async function archive(signal){
+    const ctrl=new AbortController(),abort=()=>ctrl.abort(),timer=setTimeout(abort,2500)
+    signal.addEventListener('abort',abort,{once:true})
+    try{
+      const r=await fetch('https://raw.githubusercontent.com/zero168-6688/tw-gold-silver/twgs-archive/quotes.json',{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'})
+      if(!r.ok)return
+      const data=await r.json()
+      if(signal.aborted)return
+      for(const d of dates(base,30)){
+        const q=data?.[d]
+        if(!valid(cache.get(d)?.fx)&&[q?.gold,q?.silver,q?.fx].every(valid)&&valid(q.gold/q.silver))
+          cache.set(d,{gold:q.gold,silver:q.silver,fx:q.fx,ratio:q.gold/q.silver})
+      }
+    }catch{}finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
+  }
   async function load(n,attempt=0,keep=false){
     clearTimeout(retryTimer)
     if(!attempt)drag=null
@@ -142,6 +157,12 @@
     if(!attempt&&!keep){selected=null;pinned=false}
     el('range').textContent=days[0]+' 至 '+days[n-1]
     document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.days)===span)))
+    if(!attempt&&days.some(d=>!converted(d))){
+      paint(true)
+      await archive(signal)
+      if(signal.aborted)return
+      if(!pinned)selected=null
+    }
     const pending=days.filter(d=>!converted(d))
     paint(!!pending.length)
     let failures=0
@@ -172,9 +193,29 @@
     }
   }
   document.querySelectorAll('[data-series]').forEach(b=>b.onclick=()=>setSeries(b.dataset.series))
-  currency.onchange=weight.onchange=()=>setSeries(series)
+  const prefKey='twgs:history-options:v1'
+  const unavailable=()=>el('pref-note').textContent='瀏覽器未允許儲存偏好'
+  try{
+    const pref=JSON.parse(localStorage.getItem(prefKey)||'{}')
+    if(['usd','twd'].includes(pref?.currency))currency.value=pref.currency
+    if(['31.1034768','3.75','1'].includes(pref?.weight))weight.value=pref.weight
+    if([7,14,30].includes(pref?.span))span=pref.span
+  }catch(e){if(!(e instanceof SyntaxError))unavailable()}
+  function savePrefs(){
+    try{
+      localStorage.setItem(prefKey,JSON.stringify({currency:currency.value,weight:weight.value,span}))
+      el('pref-note').textContent='偏好已存於此瀏覽器'
+    }catch{unavailable()}
+  }
+  el('reset').onclick=()=>{
+    currency.value='usd';weight.value='31.1034768'
+    try{localStorage.removeItem(prefKey);el('pref-note').textContent='已重設走勢圖偏好'}catch{unavailable()}
+    setSeries(series)
+    return load(7)
+  }
+  currency.onchange=weight.onchange=()=>{setSeries(series);savePrefs()}
   setSeries(series)
-  document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>load(Number(b.dataset.days)))
+  document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{const request=load(Number(b.dataset.days));savePrefs();return request})
   el('retry').onclick=()=>load(span)
   el('slider').oninput=e=>{pinned=true;inspect(Number(e.target.value))}
   const plot=el('plot')
@@ -202,5 +243,5 @@
   window.addEventListener('pageshow',refresh)
   document.addEventListener('visibilitychange',refresh)
   setInterval(refresh,60000)
-  load(7)
+  load(span)
 })()

@@ -240,3 +240,6 @@ footer{background:#fff}
 #hist-max-date{color:#895305}
 #hist-min-date{color:#086446}
 #history table{font-size:clamp(11px,3.3vw,15px)}
+
+#history .hist-prefs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#52655d;margin:4px 0}
+#hist-reset{background:transparent;color:#07533d;font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
