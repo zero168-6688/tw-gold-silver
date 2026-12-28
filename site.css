@@ -187,3 +187,14 @@ footer{background:#fff}
   .est-manual{margin-top:8px}
   #estimate .lot-row{padding-inline:3px}
 }
+
+.daily-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.daily-links a{display:flex;align-items:center;justify-content:center;min-height:46px;font-size:clamp(13px,3.6vw,16px);font-weight:700;border:1px solid #cadbd0;background:#fff;border-radius:13px;text-align:center;color:#08442d}
+.daily-links a[aria-current],.daily-links a:hover{background:#104c37;color:#ffebae;border-color:#104c37}
+.daily #market .board>strong{font:700 clamp(30px,8vw,42px)/1.35 Georgia,serif;color:#ffe49f;margin:5px 0;font-variant-numeric:tabular-nums}
+.daily #market table{margin-top:12px}
+.daily #market :is(th,td){border-color:#ffffff35;font-size:15px}
+.daily #market td{font-weight:700}
+.daily-usd{font-weight:650;font-size:14px;color:#d8e7dd;margin-top:16px}
+.daily p a{color:#07543b;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:350px){.daily-links{gap:3px}.daily-links a{font-size:12px}}
