@@ -23,7 +23,7 @@
   const cache=new Map()
   try{
     const saved=JSON.parse(localStorage.getItem(key)||'{}')
-    for(const d of dates(today(),30)){
+    for(const d of dates(today(),365)){
       const q=saved[d]
       if(valid(q?.gold)&&valid(q?.silver)&&valid(q.gold/q.silver))
         cache.set(d,{gold:q.gold,silver:q.silver,ratio:q.gold/q.silver,fx:valid(q.fx)?q.fx:null})
@@ -75,6 +75,9 @@
   }
   function inspect(i){
     selected=days[i]
+    el('steps').hidden=span<=30
+    el('prev').disabled=i===0
+    el('next').disabled=i===span-1
     const q=converted(selected)
     el('slider').value=i
     const msg=selected+'　'+(q?(series==='ratio'?'1 : ':inTwd()?'NT$ ':'US$ ')+number(q[series]):'尚無資料')
@@ -98,10 +101,10 @@
       path+=(rows[i-1]?'L':'M')+x(i)+' '+y(q[series])+' '
       if(high!==low&&(q[series]===low||q[series]===high)&&rows.findIndex(z=>z?.[series]===q[series])===i)
         dots+='<rect x="'+(x(i)-5)+'" y="'+(y(q[series])-5)+'" width="10" height="10" rx="5" stroke="'+(q[series]===low?'#086446':'#ad6e03')+'" stroke-width="2" fill="#fffefa"/>'
-      dots+='<circle cx="'+x(i)+'" cy="'+y(q[series])+'" r="'+(span===7?3.5:2.5)+'" fill="#086446"/>'
+      if(span<=30||!rows[i-1]||!rows[i+1]||q[series]===low||q[series]===high)dots+='<circle cx="'+x(i)+'" cy="'+y(q[series])+'" r="'+(span===7?3.5:span<=30?2.5:1.5)+'" fill="#086446"/>'
     })
     for(const i of [0,Math.floor(span/2),span-1])svg+='<text x="'+x(i)+'" y="162" text-anchor="middle">'+days[i].slice(5).replace('-','/')+'</text>'
-    el('plot').innerHTML=svg+'<line id="hist-marker" y1="6" y2="145" stroke="#b47e19" stroke-dasharray="4 3"/><path d="'+path+'" fill="none" stroke="#086446" stroke-width="2.4" stroke-linejoin="round"/>'+dots+'</svg>'
+    el('plot').innerHTML=svg+'<line id="hist-marker" y1="6" y2="145" stroke="#b47e19" stroke-dasharray="4 3"/><path d="'+path+'" fill="none" stroke="#086446" stroke-width="'+(span>90?1.4:span>30?1.9:2.4)+'"  stroke-linejoin="round"/>'+dots+'</svg>'
   }
   function paint(busy){
     loading=busy
@@ -113,7 +116,7 @@
     el('visual').hidden=!n
     if(n){
       const low=Math.min(...values),high=Math.max(...values)
-      const when=v=>days[rows.findIndex(q=>q?.[series]===v)].slice(5).replace('-','/')
+      const when=v=>days[rows.findIndex(q=>q?.[series]===v)].slice(span>30?2:5).replaceAll('-','/')
       el('min-date').textContent=when(low)
       el('max-date').textContent=when(high)
       el('low').textContent=number(low)
@@ -133,14 +136,14 @@
     }).reverse().join('')
   }
   async function archive(signal){
-    const ctrl=new AbortController(),abort=()=>ctrl.abort(),timer=setTimeout(abort,2500)
+    const ctrl=new AbortController(),abort=()=>ctrl.abort(),timer=setTimeout(abort,5000)
     signal.addEventListener('abort',abort,{once:true})
     try{
       const r=await fetch('https://raw.githubusercontent.com/zero168-6688/tw-gold-silver/twgs-archive/quotes.json',{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'})
       if(!r.ok)return
       const data=await r.json()
       if(signal.aborted)return
-      for(const d of dates(base,30)){
+      for(const d of dates(base,365)){
         const q=data?.[d]
         if(!valid(cache.get(d)?.fx)&&[q?.gold,q?.silver,q?.fx].every(valid)&&valid(q.gold/q.silver))
           cache.set(d,{gold:q.gold,silver:q.silver,fx:q.fx,ratio:q.gold/q.silver})
@@ -157,13 +160,13 @@
     if(!attempt&&!keep){selected=null;pinned=false}
     el('range').textContent=days[0]+' 至 '+days[n-1]
     document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.days)===span)))
-    if(!attempt&&days.some(d=>!converted(d))){
+    if((!attempt||span>30)&&days.some(d=>!converted(d))){
       paint(true)
       await archive(signal)
       if(signal.aborted)return
       if(!pinned)selected=null
     }
-    const pending=days.filter(d=>!converted(d))
+    const pending=days.filter(d=>!converted(d)).slice(span>30?-3:-span)
     paint(!!pending.length)
     let failures=0
     async function worker(){
@@ -179,7 +182,8 @@
     }
     await Promise.all([worker(),worker(),worker()])
     if(signal.aborted)return
-    for(const d of cache.keys())if(d<dates(base,30)[0])cache.delete(d)
+    const oldest=dates(base,365)[0]
+    for(const d of cache.keys())if(d<oldest)cache.delete(d)
     try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(cache)))}catch{}
     paint(false)
     if(attempt<2&&days.some(d=>!converted(d))){
@@ -199,7 +203,7 @@
     const pref=JSON.parse(localStorage.getItem(prefKey)||'{}')
     if(['usd','twd'].includes(pref?.currency))currency.value=pref.currency
     if(['31.1034768','3.75','1'].includes(pref?.weight))weight.value=pref.weight
-    if([7,14,30].includes(pref?.span))span=pref.span
+    if([7,14,30,90,180,365].includes(pref?.span))span=pref.span
   }catch(e){if(!(e instanceof SyntaxError))unavailable()}
   function savePrefs(){
     try{
@@ -218,6 +222,12 @@
   document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{const request=load(Number(b.dataset.days));savePrefs();return request})
   el('retry').onclick=()=>load(span)
   el('slider').oninput=e=>{pinned=true;inspect(Number(e.target.value))}
+  function step(delta){
+    pinned=true
+    inspect(Math.max(0,Math.min(span-1,days.indexOf(selected)+delta)))
+  }
+  el('prev').onclick=()=>step(-1)
+  el('next').onclick=()=>step(1)
   const plot=el('plot')
   function pointAt(e){
     const box=plot.getBoundingClientRect()

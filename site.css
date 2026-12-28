@@ -243,3 +243,12 @@ footer{background:#fff}
 
 #history .hist-prefs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#52655d;margin:4px 0}
 #hist-reset{background:transparent;color:#07533d;font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
+
+#history .hist-periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+#history .hist-periods button{padding-inline:2px}
+#hist-steps:not([hidden]){display:flex;justify-content:space-between;gap:10px}
+#hist-steps button{flex:1;min-height:44px;border-radius:12px;background:#eff3eb;color:#174932;font-size:15px;font-weight:600}
+#hist-steps button:disabled{opacity:.48}
+#history details[open]{max-height:60vh;overflow:auto}
+#history details[open] summary,#history thead{background:#f3f6ee}
+#history thead{position:sticky;top:0}
