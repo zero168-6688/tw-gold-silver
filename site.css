@@ -128,3 +128,27 @@
 .trade-guide input{width:21px;height:21px;flex:none;margin:3px 0 0;accent-color:#075335}
 .trade-guide input:checked+span{color:#11613e}
 .trade-guide summary{line-height:1.6}.trade-guide section>a:not(.out){display:inline-block;padding:10px 0;color:#075335;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+
+#estimate{display:block;padding:20px clamp(12px,4vw,36px);text-align:center;font-size:14px;overflow-wrap:anywhere}
+#estimate h1{font-size:20px;letter-spacing:.04em;margin:0 0 12px}
+#estimate .choices,.est-prices,.est-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#estimate .choices{background:#002f2370;padding:4px;border-radius:16px;max-width:510px;margin:auto}
+#estimate .choices button{min-height:44px;font-weight:700;border-radius:12px}
+#estimate [aria-pressed=true]{background:#fff3ce;color:#10462e}
+#est-ratio{display:block;color:#ffe69d;font:bold clamp(36px,10vw,54px)/1.2 Georgia,serif;margin-top:12px;font-variant-numeric:tabular-nums}
+.est-prices,.est-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.est-prices{margin:14px 0;padding:12px 0;border-block:1px solid #ffffff45;color:#d3e8dd;font-size:13px}
+.est-prices div+div{border-left:1px solid #ffffff45}
+.est-prices b{display:block;font-size:clamp(15px,4vw,22px);color:white}
+#estimate summary{min-height:44px;padding:10px 0;cursor:pointer}
+#estimate details{margin-top:-8px}
+#estimate details[open]{padding:4px 10px 14px;background:#002b2099;border-radius:14px;margin-bottom:10px}
+#estimate input{display:block;width:100%;border:none;border-radius:9px;background:white;color:#113826;font-size:16px;text-align:center;min-height:44px;margin-top:4px}
+.est-fields,#est-weight{margin-top:12px}
+#est-note{color:#ffe69d}
+#est-reset{text-decoration:underline;min-height:44px}
+#estimate small,#est-save{display:block;font-size:13px;color:#d3e8dd}
+.est-manual{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;gap:8px;margin-top:14px}
+#estimate .est-manual strong{font-size:20px!important}
+#estimate .cta{font-size:15px;min-height:44px;padding:9px 14px}

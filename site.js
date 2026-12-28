@@ -7,7 +7,7 @@ const out=(url,title)=>'<a class="out" href="'+url+'" rel="noopener noreferrer" 
 const learnGroups=[
   ['看懂行情',[
     ['金銀比 1：60 代表什麼？','以相同重量單位計價，黃金單價是白銀的 60 倍。假設 1 金衡盎司黃金可賣 12 萬元，1 金衡盎司白銀要 2,000 元，兩者相除就是 60。','calc/index.html','試算實體金銀比'],
-    ['為什麼首頁有兩個金銀比？','國際金銀比用黃金和白銀的美元現貨參考價相除。實體金銀比用你上次手動輸入的價格，先換成每克再相除。商家買賣價差、商品溢價和報價時間都可能讓結果不同。','#prices','查國際金銀行情'],
+    ['為什麼首頁有兩個金銀比？','國際金銀比用黃金和白銀的美元現貨參考價相除。首頁估算用折價後的黃金回收價除以含溢價的白銀購買價，兩者都按每金衡盎司計算。商品重量只影響每件估價。手動計算機則採用你輸入的價格。商家買賣價差、商品溢價和報價時間都可能讓結果不同。','#prices','查國際金銀行情'],
     ['美元金價怎麼換成每克台幣？','把每金衡盎司的美元價格乘上每美元可換的新台幣，再除以 31.1034768。例如 3,000 美元乘以匯率 32，再除以 31.1034768，約為每克 3,086.47 元。這是換算值，商家另有買賣報價。','#prices','看新台幣參考價']
   ]],
   ['認識重量與純度',[
@@ -86,6 +86,7 @@ function showQuotes(){
   const fxBad=quoteState.USD?.error
   const expired=fx&&now-fx.time>48*3600000
   if($('#home-rate')){
+    renderEstimate()
     $('#home-rate').textContent=fx&&!expired?fx.value.toFixed(4):'—'
     $('#home-fx-time').textContent=fx?'每日更新 · '+quoteTime.format(fx.time):fxBad?'暫無匯率':'讀取中…'
     if(expired)problems.push('匯率已過期')
@@ -214,7 +215,7 @@ prices:marketHTML+'<p>以下連結會另開網站。請核對商品、重量與�
 barsGuide:'<h2>白銀條塊</h2><p>從小克重到公斤裝都有。比較時先看條面標示的重量、成色和鑄造廠，再核對商家的回收規定。</p><h2>黃金條塊</h2><p>同一廠牌可能同時有公克、台兩及金衡盎司規格。保留購買憑證與完整包裝，回售前先查原銷售機構的條件。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜黃金條塊規格與回售'),
 learn:learnHTML,
 guide:guideHTML,
-about:'<p>台灣金銀網 V2.7.1 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。開啟首頁或行情頁時，瀏覽器會連線至 Gold API 及 ExchangeRate-API，對方可接收 IP 等連線資訊。公開報價會暫存在此瀏覽器，行情請求不含您輸入的金額或持有數量。網站代管服務可能處理連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
+about:'<p>台灣金銀網 V2.8.0 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。首頁的商品選擇與估算條件也只儲存在此瀏覽器，可在「調整條件」按「重設全部」清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。開啟首頁或行情頁時，瀏覽器會連線至 Gold API 及 ExchangeRate-API，對方可接收 IP 等連線資訊。公開報價會暫存在此瀏覽器，行情請求不含您輸入的金額或持有數量。網站代管服務可能處理連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
 const stories=[
 ['bars','銀幣與銀條怎麼選？','photo','<p>比較兩件商品時，先寫下每件的純銀重量和現金總價，再看自己希望一次買賣多少。</p><h2>用相同重量比較</h2><p>假設 1 金衡盎司銀幣售價 2,000 元，每克約 64.30 元。另一款 100 公克銀條售價 6,000 元，每克為 60 元。這組例子中，銀條每克便宜約 4.30 元。</p><h2>留意日後如何出售</h2><p>持有多枚小銀幣，可以按枚出售。單根大銀條通常需要整根交易。若考慮日後分批出售，可先問商家接受哪些品牌、如何估價，以及是否要求原包裝。</p><p>最後把運費和可能的檢測費算進去，再比較相同預算實際能買到的重量。</p>'],
 ['weight','黃金一錢等於幾公克？','thumb','<p>台灣常用的 1 台錢等於 3.75 公克，10 台錢為 1 台兩，也就是 37.5 公克。</p><h2>看到每錢報價怎麼算？</h2><p>假設每台錢 15,000 元，除以 3.75 後就是每公克 4,000 元。若手上的黃金重 2 台錢，試算時填總價 30,000 元、重量 2、單位台錢。</p><h2>常見重量速查</h2><p>1 台分 ＝ 0.375 公克<br>5 台錢 ＝ 18.75 公克<br>1 台兩 ＝ 37.5 公克<br>1 金衡盎司 ≈ 8.2943 台錢</p>'],
@@ -601,11 +602,103 @@ toggle.onclick=()=>show(menu.hidden)
 document.addEventListener('click',e=>{if(!toggle.contains(e.target))show(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){show(false);toggle.focus()}})
 const feed='<div class="feed"><a href="#bars" class="feature"><span class="art photo"></span><h3>'+stories[0][1]+'</h3></a><div>'+stories.slice(1).map(([k,t,c])=>'<a class="row" href="#'+k+'"><span class="art '+c+'"></span><b>'+t+'</b></a>').join('')+'</div></div>'
+const estimateKey='twgs:estimate:v1'
+const productsAg=['國際銀幣','公斤銀條','台灣銀條']
+const scenarios=[[1,20],[2,40],[3,60]]
+function estimateHTML(){
+  const buttons=(name,list)=>'<div class="choices">'+list.map((label,i)=>'<button type="button" data-'+name+'="'+i+'">'+label+'</button>').join('')+'</div>'
+  const field=(id,label)=>'<label>'+label+'<input id="est-'+id+'" inputmode="decimal" maxlength="10" autocomplete="off"></label>'
+  return '<section id="estimate" class="banner"><h1>實體金銀比估算</h1>'+
+    buttons('product',productsAg)+'<strong id="est-ratio">—</strong><div id="est-unit">每 1 金衡盎司黃金可換的白銀重量</div>'+
+    '<div class="est-prices"><div>黃金回收估價／盎司<b id="est-gold">—</b></div><div><span id="est-label"></span><b id="est-silver">—</b></div></div>'+
+    '<div id="est-note"></div><details><summary id="est-summary">調整估算條件</summary>'+
+    buttons('scenario',['低溢價','一般','高溢價'])+'<div class="est-fields">'+field('discount','黃金回收折價 %')+field('premium','白銀購買溢價 %')+'</div>'+
+    '<div id="est-weight">'+field('tael','每條純銀重量（台兩）')+'1 台兩 = 37.5 克</div>'+
+    '<p>金銀比按相同純金屬重量計算。黃金現貨價扣除折價，除以白銀現貨價加上溢價後的價格。台幣估價另乘匯率及商品重量。每盎司指 1 金衡盎司。</p>'+
+    '<span id="est-save">各商品設定只存在此瀏覽器。</span> <button id="est-reset">重設全部</button></details>'+
+    '<small>折價與溢價為假設值，非商家報價</small><div class="est-manual"><div>'+ratio()+'</div>'+calc+'</div></section>'
+}
+function validEstimate([d,p,t]){
+  return [d,p,t].every(Number.isFinite)&&d>=0&&d<100&&p>=0&&p<=1000&&t>0&&t<=10000
+}
+function estimateValues(g,s,fx,i,[d,p,t]){
+  const gold=g*(1-d/100),silver=s*(1+p/100)
+  const oz=[1,1000/31.1034768,t*37.5/31.1034768][i]
+  return {ratio:gold/silver,buy:gold*fx,cost:silver*fx*oz}
+}
+function estimateFields(){
+  return ['discount','premium','tael'].map(k=>$('#est-'+k))
+}
+function estimateInputs(){
+  return estimateFields().map(input=>{
+    const s=input.value.normalize('NFKC').trim()
+    return /^(?:\d+\.?\d*|\.\d+)$/.test(s)?Number(s):NaN
+  })
+}
+function initEstimate(){
+  const defaults=()=>({i:0,values:productsAg.map(()=>[2,40,1])})
+  let state=defaults()
+  try{
+    const x=JSON.parse(localStorage.getItem(estimateKey))
+    if(x&&[0,1,2].includes(x.i)&&Array.isArray(x.values)&&x.values.length===3&&x.values.every(v=>Array.isArray(v)&&v.length===3&&validEstimate(v)))state=x
+  }catch{}
+  const fields=estimateFields()
+  function save(){
+    try{localStorage.setItem(estimateKey,JSON.stringify(state))}
+    catch{$('#est-save').textContent='瀏覽器無法儲存，設定僅本次有效。'}
+  }
+  function select(i){
+    state.i=i
+    $('#estimate').dataset.index=i
+    $('#est-weight').hidden=i!==2
+    fields.forEach((f,n)=>f.value=String(state.values[i][n]))
+    document.querySelectorAll('[data-product]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))
+    renderEstimate()
+  }
+  document.querySelectorAll('[data-product]').forEach((b,i)=>b.onclick=()=>{select(i);save()})
+  document.querySelectorAll('[data-scenario]').forEach((b,n)=>b.onclick=()=>{
+    state.values[state.i]=[...scenarios[n],state.values[state.i][2]]
+    select(state.i);save()
+  })
+  fields.forEach(f=>f.oninput=()=>{
+    const values=estimateInputs()
+    if(validEstimate(values)){state.values[state.i]=values;save()}
+    renderEstimate()
+  })
+  $('#est-reset').onclick=()=>{state=defaults();select(0);try{localStorage.removeItem(estimateKey)}catch{}}
+  select(state.i)
+}
+function renderEstimate(){
+  const root=$('#estimate')
+  if(!root)return
+  const i=Number(root.dataset.index),values=estimateInputs(),[d,p,t]=values,ok=validEstimate(values)
+  const g=quoteState.XAU?.data,s=quoteState.XAG?.data,fx=quoteState.USD?.data,now=Date.now()
+  const currency=fx&&now-fx.time<=48*3600000?fx.value:null
+  const ready=g&&s&&Math.abs(g.time-s.time)<=300000
+  const result=ok&&ready?estimateValues(g.value,s.value,currency,i,values):null
+  const write=(k,v)=>$('#est-'+k).textContent=v
+  document.querySelectorAll('[data-scenario]').forEach((b,n)=>b.setAttribute('aria-pressed',String(d===scenarios[n][0]&&p===scenarios[n][1])))
+  write('summary',ok?'調整條件 · 黃金折價 '+d+'%／白銀溢價 '+p+'%':'請修正估算條件')
+  write('label',['銀幣／枚（1 盎司）','銀條／條（1 公斤）','銀條／條（'+(ok?t:'—')+' 台兩）'][i])
+  write('ratio',result?'1 : '+quoteMoney(result.ratio):'—')
+  write('unit',result?'1 金衡盎司黃金約換 '+quoteMoney(result.ratio)+' 金衡盎司白銀':'以相同重量的黃金與白銀比較')
+  write('gold',result&&currency?'NT$ '+quoteMoney(result.buy):'—')
+  write('silver',result&&currency?'NT$ '+quoteMoney(result.cost):'—')
+  const warnings=[]
+  if(!ok)warnings.push('折價需介於 0 至未滿 100%，溢價 0 至 1000%，重量大於 0 且不超過 10000 台兩')
+  else if(!ready)warnings.push(g&&s?'報價時間差過大，暫停估算':quoteState.XAU?.error||quoteState.XAG?.error?'金銀報價不足，請稍後更新':'讀取金銀報價中…')
+  else{
+    if(now-Math.min(g.time,s.time)>300000||quoteState.XAU.error||quoteState.XAG.error)warnings.push('使用先前報價，請查看下方行情時間')
+    if(!currency)warnings.push('等待有效匯率，暫停台幣換算')
+    else if(quoteState.USD.error)warnings.push('使用先前匯率')
+  }
+  write('note',warnings.join('。'))
+}
 function ratio(){
 try{const key='tw-ratio-v1:'+new URL('./',location.href).pathname,reverse=localStorage.getItem(key+':direction')==='sg';
 let a=JSON.parse(localStorage.getItem(key+(reverse?':sg':''))).map(s=>{s=s.normalize('NFKC').trim();return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(s)?Number(s.replaceAll(',','')):NaN})
 if(a.length===6&&a.every(n=>n>0)){let [g,w,u,s,v,y]=a;let r=(g/(w*u))/(s/(v*y));if(isFinite(r))return '<strong style="font-size:clamp(24px,7.7vw,42px)">1 : '+r.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong><small>上次試算・'+(reverse?'銀換金':'金換銀')+'</small>'}}catch{}
-return '<strong>1 : 60.00</strong><small>示意數據</small>'}
+return '<small>輸入實際報價試算</small>'}
 const routes={"home":"./","tools":"tools.html","prices":"prices.html","atlas":"atlas.html","learn":"learn.html","guide":"guide.html","articles":"articles.html","bars":"bars.html","weight":"weight.html","maple":"maple.html","mass":"mass.html","premium":"premium.html","profit":"profit.html","compare":"compare.html","about":"about.html"}
 const currentPage=()=>document.body.dataset.page||'home'
 function render(){
@@ -622,9 +715,9 @@ else if(k==='compare')renderCompare()
 else if(k==='profit')renderProfit()
 else if(k==='premium')renderPremium()
 else if(k==='mass')renderMass()
-else if(k==='home')app.innerHTML='<section class="banner"><div class="data"><h1 style="font:inherit;margin:0">實體金銀比</h1>'+ratio()+'</div>'+calc+'</section>'+homeMarket+'<nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
+else if(k==='home')app.innerHTML=estimateHTML()+homeMarket+'<nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V2.7.1 測試版　·　關於與隱私</a></div>')
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V2.8.0 測試版　·　關於與隱私</a></div>')
 document.querySelectorAll('.bar a').forEach(a=>{if((a.dataset.nav||a.hash)===(k==='tools'||k==='mass'||k==='premium'||k==='profit'||k==='compare'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
   const dest=a.hash.slice(1)
@@ -633,5 +726,6 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
     a.setAttribute('href',routes[dest])
   }
 })
+if(k==='home')initEstimate()
 syncMarket();window.scrollTo(0,0)}
 window.onhashchange=render;window.onpageshow=render;render()
