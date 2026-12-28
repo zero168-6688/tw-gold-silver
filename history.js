@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
   const el=id=>document.getElementById('hist-'+id)
-  const labels={ratio:'金銀比',gold:'黃金',silver:'白銀'}
+  const labels={ratio:'金銀比',gold:'黃金',silver:'白銀',compare:'黃金與白銀漲跌幅比較'}
   let series=document.body.dataset.page
   if(!Object.hasOwn(labels,series))series='ratio'
   const day=86400000,iso=t=>new Date(t).toISOString().slice(0,10)
@@ -56,17 +56,22 @@
     const q=cache.get(d)
     if(!q||inTwd()&&!valid(q.fx))return null
     if(series==='ratio')return q
-    const factor=(inTwd()?q.fx:1)*Number(weight.value)/31.1034768
+    const factor=(inTwd()?q.fx:1)*(series==='compare'?1:Number(weight.value)/31.1034768)
     return {gold:q.gold*factor,silver:q.silver*factor,ratio:q.ratio}
   }
   function setSeries(next){
 
     series=next
-    el('title').textContent=labels[series]+(series==='ratio'?'歷史走勢':'價格走勢')
+    const dual=series==='compare'
+    el('single').hidden=dual
+    el('dual').hidden=!dual
+    el('mass').hidden=dual
+    el('options').dataset.mode=series
+    el('title').textContent=dual?labels.compare:labels[series]+(series==='ratio'?'歷史走勢':'價格走勢')
     el('options').hidden=series==='ratio'
-    const unit=series==='ratio'?'美元／金衡盎司':(inTwd()?'新台幣':'美元')+'／'+weight.selectedOptions[0].textContent
+    const unit=series==='ratio'?'美元／金衡盎司':(inTwd()?'新台幣':'美元')+'／'+(dual?'金衡盎司':weight.selectedOptions[0].textContent)
     el('table-unit').textContent='金銀價單位為'+unit
-    el('unit').textContent=(series==='ratio'?'國際金銀比':unit)+' · 左右滑動圖表查價'
+    el('unit').textContent=dual?'首日為 0% · 滑動查看兩者累計漲跌幅':(series==='ratio'?'國際金銀比':unit)+' · 左右滑動圖表查價'
     document.querySelectorAll('[data-series]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.series===series)))
     if(days.length){
       if(inTwd()&&days.some(d=>cache.has(d)&&!converted(d))&&!loading)load(span,0,true)
@@ -80,13 +85,13 @@
     el('next').disabled=i===span-1
     const q=converted(selected)
     el('slider').value=i
-    const msg=selected+'　'+(q?(series==='ratio'?'1 : ':inTwd()?'NT$ ':'US$ ')+number(q[series]):'尚無資料')
+    const msg=series==='compare'?comparePoint(i):selected+'　'+(q?(series==='ratio'?'1 : ':inTwd()?'NT$ ':'US$ ')+number(q[series]):'尚無資料')
     el('slider').setAttribute('aria-valuetext',msg)
-    el('point').textContent=msg
+    el('point').textContent=series==='compare'?selected:msg
     const marker=el('marker')
     if(marker){marker.setAttribute('x1',x(i));marker.setAttribute('x2',x(i))}
   }
-  const left=()=>series==='gold'?(inTwd()?76:62):49
+  const left=()=>series==='compare'?55:series==='gold'?(inTwd()?76:62):49
   const x=i=>left()+(310-left())*i/(days.length-1)
   function chart(rows,low,high){
     const pad=Math.max(.05,(high-low)*.12),lo=low-pad,hi=high+pad
@@ -106,29 +111,73 @@
     for(const i of [0,Math.floor(span/2),span-1])svg+='<text x="'+x(i)+'" y="162" text-anchor="middle">'+days[i].slice(5).replace('-','/')+'</text>'
     el('plot').innerHTML=svg+'<line id="hist-marker" y1="6" y2="145" stroke="#b47e19" stroke-dasharray="4 3"/><path d="'+path+'" fill="none" stroke="#086446" stroke-width="'+(span>90?1.4:span>30?1.9:2.4)+'"  stroke-linejoin="round"/>'+dots+'</svg>'
   }
+  let returns=[]
+  function percent(v){
+    const r=Math.round(v*100)/100
+    return (r>0?'+':'')+number(r||0)+'%'
+  }
+  function comparePoint(i){
+    el('asof').textContent=days[0]+' 至 '+days[i]
+    const q=returns[i]
+    for(const k of ['gold','silver'])el(k+'-pct').textContent=q?percent(q[k]):'—'
+    const gap=q?Math.round((q.gold-q.silver)*100)/100:0
+    el('gap').textContent=!q?'當日無法比較':gap===0?'兩者漲跌幅相同（取至小數兩位）':(gap>0?'黃金':'白銀')+'領先 '+number(Math.abs(gap))+' 個百分點'
+    return days[i]+(q?'　黃金 '+percent(q.gold)+'　白銀 '+percent(q.silver):'　尚無資料')
+  }
+  function dualChart(rows){
+    const first=rows[0]
+    returns=rows.map(q=>q&&first?{gold:(q.gold/first.gold-1)*100,silver:(q.silver/first.silver-1)*100}:null)
+    const vals=returns.filter(Boolean).flatMap(q=>[q.gold,q.silver])
+    const min=Math.min(0,...vals),max=Math.max(0,...vals)
+    const pad=Math.max(.05,(max-min)*.12),lo=min-pad,hi=max+pad
+    const y=v=>12+128*(hi-v)/(hi-lo)
+    let svg='<svg viewBox="0 0 326 170" aria-hidden="true">'
+    for(const v of [hi,0,lo]){
+      const label=(v===0?'0':v.toFixed(Math.abs(v)>=100?0:2))+'%'
+      svg+='<path d="M55 '+y(v)+'H312" stroke="'+(v===0?'#78988b':'#d7e4db')+'"/><text x="50" y="'+(y(v)+4)+'" text-anchor="end">'+label+'</text>'
+    }
+    for(const k of ['gold','silver']){
+      const color=k==='gold'?'#ad6900':'#235b82'
+      let path='',dots=''
+      returns.forEach((q,i)=>{
+        if(!q)return
+        path+=(returns[i-1]?'L':'M')+x(i)+' '+y(q[k])+' '
+        if(span<=14||!returns[i-1]||!returns[i+1])dots+='<circle cx="'+x(i)+'" cy="'+y(q[k])+'" r="2.4" fill="'+color+'"/>'
+      })
+      svg+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="'+(span>90?1.4:2.2)+'" stroke-linejoin="round"'+(k==='silver'?' stroke-dasharray="5 2"':'')+'/>'+dots
+    }
+    for(const i of [0,Math.floor(span/2),span-1])svg+='<text x="'+x(i)+'" y="162" text-anchor="middle">'+days[i].slice(5).replace('-','/')+'</text>'
+    el('plot').innerHTML=svg+'<line id="hist-marker" y1="6" y2="145" stroke="#264734" stroke-dasharray="3 3"/></svg>'
+  }
   function paint(busy){
     loading=busy
-    const rows=days.map(converted),values=rows.filter(Boolean).map(q=>q[series])
-    const n=values.length,missing=span-n
+    const rows=days.map(converted)
+    const n=rows.filter(Boolean).length,missing=span-n
     el('count').textContent='有效資料 '+n+'／'+span+' 天'+(!loading&&missing?' · 缺 '+days.filter((d,i)=>!rows[i]).slice(0,3).map(d=>d.slice(5).replace('-','/')).join('、')+(missing>3?' 等日期':''):'')
     el('status').textContent=loading?'載入每日紀錄中… '+n+' / '+span:!n?'尚未取得歷史資料，請稍後重試。':missing?'已取得 '+n+' 天，另有 '+missing+' 天缺少資料。':'已取得 '+n+' 天的每日參考值。'
     el('retry').hidden=loading||!missing
-    el('visual').hidden=!n
-    if(n){
-      const low=Math.min(...values),high=Math.max(...values)
-      const when=v=>days[rows.findIndex(q=>q?.[series]===v)].slice(span>30?2:5).replaceAll('-','/')
-      el('min-date').textContent=when(low)
-      el('max-date').textContent=when(high)
-      el('low').textContent=number(low)
-      el('high').textContent=number(high)
-      el('mean').textContent=number(values.reduce((a,b)=>a+b,0)/n)
-      const first=rows[0]?.[series],last=rows[span-1]?.[series]
-      const pct=first&&last?Math.round((last/first-1)*10000)/100:null
-      el('change').textContent=pct===null?'—':(pct>0?'+':'')+number(pct||0)+'%'
-      el('change').dataset.sign=pct>0?'up':pct<0?'down':'flat'
-      chart(rows,low,high)
+    const dual=series==='compare'
+    el('visual').hidden=!n||dual&&!rows[0]
+    if(dual&&!rows[0]&&!loading)el('status').textContent='缺少首日資料，無法計算漲跌幅。請改選其他區間或重試。'
+    if(!el('visual').hidden){
+      if(dual)dualChart(rows)
+      else{
+        const values=rows.filter(Boolean).map(q=>q[series])
+        const low=Math.min(...values),high=Math.max(...values)
+        const when=v=>days[rows.findIndex(q=>q?.[series]===v)].slice(span>30?2:5).replaceAll('-','/')
+        el('min-date').textContent=when(low)
+        el('max-date').textContent=when(high)
+        el('low').textContent=number(low)
+        el('high').textContent=number(high)
+        el('mean').textContent=number(values.reduce((a,b)=>a+b,0)/n)
+        const first=rows[0]?.[series],last=rows[span-1]?.[series]
+        const pct=first&&last?Math.round((last/first-1)*10000)/100:null
+        el('change').textContent=pct===null?'—':(pct>0?'+':'')+number(pct||0)+'%'
+        el('change').dataset.sign=pct>0?'up':pct<0?'down':'flat'
+        chart(rows,low,high)
+      }
       el('slider').max=span-1
-      inspect(days.includes(selected)?days.indexOf(selected):rows.map(Boolean).lastIndexOf(true))
+      inspect(dual&&!pinned?span-1:days.includes(selected)?days.indexOf(selected):dual?span-1:rows.map(Boolean).lastIndexOf(true))
     }
     el('rows').innerHTML=days.map((d,i)=>{
       const q=rows[i]
@@ -176,7 +225,7 @@
         if(q&&(!inTwd()||valid(q.fx))){cache.set(d,q);failures=0}
         else if(q){if(!cache.has(d))cache.set(d,q);failures++}
         else failures++
-        if(converted(d)&&!pinned&&(!selected||d>selected))selected=d
+        if(series!=='compare'&&converted(d)&&!pinned&&(!selected||d>selected))selected=d
         paint(true)
       }
     }

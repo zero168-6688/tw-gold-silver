@@ -252,3 +252,14 @@ footer{background:#fff}
 #history details[open]{max-height:60vh;overflow:auto}
 #history details[open] summary,#history thead{background:#f3f6ee}
 #history thead{position:sticky;top:0}
+
+#history .hist-metric{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr}
+#history .hist-metric button{padding-inline:0;font-size:clamp(13px,3.7vw,15px)}
+#history [hidden]{display:none!important}
+#hist-options[data-mode="compare"]:not([hidden]){display:block}
+#hist-dual{text-align:center;margin:14px 0 6px}
+#hist-dual .gold-key,#hist-dual .gold-key b{color:#905600}
+#hist-dual .silver-key,#hist-dual .silver-key b{color:#235b82}
+#hist-dual .gold-key:before,#hist-dual .silver-key:before{content:"";display:inline-block;width:22px;vertical-align:middle;margin-right:7px;border-top:3px solid #ad6900}
+#hist-dual .silver-key:before{border-top:3px dashed #235b82}
+#hist-gap{font-size:14px;font-weight:600;color:#194834}
