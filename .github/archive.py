@@ -2,9 +2,11 @@
 import datetime as dt
 import json
 import math
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import sys
 from urllib.request import urlopen
+from http.client import HTTPException
 
 def positive(n):
     return type(n) in (float, int) and math.isfinite(n) and n > 0
@@ -27,7 +29,7 @@ def quote(d):
                 q=dict(gold=usd/row['xau'],silver=usd/row['xag'],fx=row['twd'] if base=='usd' else 1/usd)
                 if validate(q):
                     return q
-            except (OSError,ValueError,KeyError,TypeError,ArithmeticError):
+            except (HTTPException,OSError,ValueError,KeyError,TypeError,ArithmeticError):
                 continue
 
 def update(path,today):
@@ -35,17 +37,19 @@ def update(path,today):
     if not isinstance(data,dict) or not all(dt.date.fromisoformat(k).isoformat()==k and validate(v) for k,v in data.items()):
         raise ValueError('Invalid existing archive')
     missing=[]
-    for i in range(1,31):
-        d=(today-dt.timedelta(days=i)).isoformat()
-        if d not in data:
-            item=quote(d)
+    dates=[(today-dt.timedelta(days=i)).isoformat() for i in range(1,366)]
+    pending=[d for d in dates if d not in data]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for d,item in zip(pending,pool.map(quote,pending)):
             if item:
                 data[d]=item
             else:
                 missing.append(d)
+    for span in (90,180,365):
+        print(span,'days:',sum(d in data for d in dates[:span]),'available')
     if missing:
         print('::warning::Missing dates '+', '.join(missing))
-    if len(missing)==30:
+    if not any(d in data for d in dates):
         raise RuntimeError('No recent quotes available')
     path.write_text(json.dumps(data,indent=2,sort_keys=True,allow_nan=False)+'\n')
     print('Stored',len(data),'days')
