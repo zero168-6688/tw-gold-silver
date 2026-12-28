@@ -10,10 +10,15 @@
   const key='twgs:reference-days:v1'
   const number=n=>n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})
   const valid=x=>Number.isFinite(x)&&x>0
-  function parse(data,date){
+  function parse(data,date,baseCode){
+    if(baseCode==='twd'){
+      const rates=data?.twd
+      if(data?.date!==date||![rates?.usd,rates?.xau,rates?.xag].every(valid))return null
+      data={date,usd:{xau:rates.xau/rates.usd,xag:rates.xag/rates.usd,twd:1/rates.usd}}
+    }
     if(data?.date!==date||!valid(data.usd?.xau)||!valid(data.usd?.xag))return null
     const gold=1/data.usd.xau,silver=1/data.usd.xag,ratio=gold/silver
-    return [gold,silver,ratio].every(valid)?{gold,silver,ratio}:null
+    return [gold,silver,ratio].every(valid)?{gold,silver,ratio,fx:valid(data.usd.twd)?data.usd.twd:null}:null
   }
   const cache=new Map()
   try{
@@ -21,11 +26,12 @@
     for(const d of dates(today(),30)){
       const q=saved[d]
       if(valid(q?.gold)&&valid(q?.silver)&&valid(q.gold/q.silver))
-        cache.set(d,{gold:q.gold,silver:q.silver,ratio:q.gold/q.silver})
+        cache.set(d,{gold:q.gold,silver:q.silver,ratio:q.gold/q.silver,fx:valid(q.fx)?q.fx:null})
     }
   }catch{}
   async function readDay(d,signal,retry){
-    const path='/v1/currencies/usd'+(retry?'':'.min')+'.json'
+    const baseCode=retry===2?'twd':'usd'
+    const path='/v1/currencies/'+baseCode+(retry?'':'.min')+'.json'
     const sources=['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+d+path,'https://'+d+'.currency-api.pages.dev'+path]
     for(const url of sources){
       if(signal.aborted)return null
@@ -35,8 +41,8 @@
       try{
         const r=await fetch(url,{cache:retry?'reload':'default',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})
         if(r.ok){
-          const quote=parse(await r.json(),d)
-          if(quote)return quote
+          const quote=parse(await r.json(),d,baseCode)
+          if(quote&&(!inTwd()||valid(quote.fx)))return quote
         }
       }catch{}finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
     }
@@ -44,24 +50,40 @@
   }
   let pinned=false,span=7,days=[],base,active,selected,lastCheck=0
   let loading=false,retryTimer,drag=null
+  const currency=el('currency'),weight=el('weight')
+  const inTwd=()=>series!=='ratio'&&currency.value==='twd'
+  function converted(d){
+    const q=cache.get(d)
+    if(!q||inTwd()&&!valid(q.fx))return null
+    if(series==='ratio')return q
+    const factor=(inTwd()?q.fx:1)*Number(weight.value)/31.1034768
+    return {gold:q.gold*factor,silver:q.silver*factor,ratio:q.ratio}
+  }
   function setSeries(next){
+
     series=next
     el('title').textContent=labels[series]+(series==='ratio'?'歷史走勢':'價格走勢')
-    el('unit').textContent=(series==='ratio'?'國際金銀比':'美元／金衡盎司')+' · 左右滑動圖表查價'
+    el('options').hidden=series==='ratio'
+    const unit=series==='ratio'?'美元／金衡盎司':(inTwd()?'新台幣':'美元')+'／'+weight.selectedOptions[0].textContent
+    el('table-unit').textContent='金銀價單位為'+unit
+    el('unit').textContent=(series==='ratio'?'國際金銀比':unit)+' · 左右滑動圖表查價'
     document.querySelectorAll('[data-series]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.series===series)))
-    if(days.length)paint(loading)
+    if(days.length){
+      if(inTwd()&&days.some(d=>cache.has(d)&&!converted(d))&&!loading)load(span,0,true)
+      else paint(loading)
+    }
   }
   function inspect(i){
     selected=days[i]
-    const q=cache.get(selected)
+    const q=converted(selected)
     el('slider').value=i
-    const msg=selected+'　'+(q?(series==='ratio'?'1 : ':'US$ ')+number(q[series]):'尚無資料')
+    const msg=selected+'　'+(q?(series==='ratio'?'1 : ':inTwd()?'NT$ ':'US$ ')+number(q[series]):'尚無資料')
     el('slider').setAttribute('aria-valuetext',msg)
     el('point').textContent=msg
     const marker=el('marker')
     if(marker){marker.setAttribute('x1',x(i));marker.setAttribute('x2',x(i))}
   }
-  const left=()=>series==='gold'?62:49
+  const left=()=>series==='gold'?(inTwd()?76:62):49
   const x=i=>left()+(310-left())*i/(days.length-1)
   function chart(rows,low,high){
     const pad=Math.max(.05,(high-low)*.12),lo=low-pad,hi=high+pad
@@ -74,6 +96,8 @@
     rows.forEach((q,i)=>{
       if(!q)return
       path+=(rows[i-1]?'L':'M')+x(i)+' '+y(q[series])+' '
+      if(high!==low&&(q[series]===low||q[series]===high)&&rows.findIndex(z=>z?.[series]===q[series])===i)
+        dots+='<rect x="'+(x(i)-5)+'" y="'+(y(q[series])-5)+'" width="10" height="10" rx="5" stroke="'+(q[series]===low?'#086446':'#ad6e03')+'" stroke-width="2" fill="#fffefa"/>'
       dots+='<circle cx="'+x(i)+'" cy="'+y(q[series])+'" r="'+(span===7?3.5:2.5)+'" fill="#086446"/>'
     })
     for(const i of [0,Math.floor(span/2),span-1])svg+='<text x="'+x(i)+'" y="162" text-anchor="middle">'+days[i].slice(5).replace('-','/')+'</text>'
@@ -81,13 +105,17 @@
   }
   function paint(busy){
     loading=busy
-    const rows=days.map(d=>cache.get(d)),values=rows.filter(Boolean).map(q=>q[series])
+    const rows=days.map(converted),values=rows.filter(Boolean).map(q=>q[series])
     const n=values.length,missing=span-n
+    el('count').textContent='有效資料 '+n+'／'+span+' 天'+(!loading&&missing?' · 缺 '+days.filter((d,i)=>!rows[i]).slice(0,3).map(d=>d.slice(5).replace('-','/')).join('、')+(missing>3?' 等日期':''):'')
     el('status').textContent=loading?'載入每日紀錄中… '+n+' / '+span:!n?'尚未取得歷史資料，請稍後重試。':missing?'已取得 '+n+' 天，另有 '+missing+' 天缺少資料。':'已取得 '+n+' 天的每日參考值。'
     el('retry').hidden=loading||!missing
     el('visual').hidden=!n
     if(n){
       const low=Math.min(...values),high=Math.max(...values)
+      const when=v=>days[rows.findIndex(q=>q?.[series]===v)].slice(5).replace('-','/')
+      el('min-date').textContent=when(low)
+      el('max-date').textContent=when(high)
       el('low').textContent=number(low)
       el('high').textContent=number(high)
       el('mean').textContent=number(values.reduce((a,b)=>a+b,0)/n)
@@ -104,26 +132,27 @@
       return '<tr><th scope="row">'+d.slice(2).replaceAll('-','/')+'</th>'+(q?'<td>'+number(q.gold)+'</td><td>'+number(q.silver)+'</td><td>'+number(q.ratio)+'</td>':'<td colspan="3">'+(loading?'讀取中':'無資料')+'</td>')+'</tr>'
     }).reverse().join('')
   }
-  async function load(n,attempt=0){
+  async function load(n,attempt=0,keep=false){
     clearTimeout(retryTimer)
     if(!attempt)drag=null
     active?.abort()
     active=new AbortController()
     const signal=active.signal
     lastCheck=Date.now();base=today();span=n;days=dates(base,n)
-    if(!attempt){selected=null;pinned=false}
+    if(!attempt&&!keep){selected=null;pinned=false}
     el('range').textContent=days[0]+' 至 '+days[n-1]
     document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.days)===span)))
-    const pending=days.filter(d=>!cache.has(d))
+    const pending=days.filter(d=>!converted(d))
     paint(!!pending.length)
     let failures=0
     async function worker(){
       while(pending.length&&!signal.aborted&&failures<6){
-        const d=pending.pop(),q=await readDay(d,signal,attempt>0)
+        const d=pending.pop(),q=await readDay(d,signal,attempt)
         if(signal.aborted)return
-        if(q){cache.set(d,q);failures=0}
+        if(q&&(!inTwd()||valid(q.fx))){cache.set(d,q);failures=0}
+        else if(q){if(!cache.has(d))cache.set(d,q);failures++}
         else failures++
-        if(q&&!pinned&&(!selected||d>selected))selected=d
+        if(converted(d)&&!pinned&&(!selected||d>selected))selected=d
         paint(true)
       }
     }
@@ -132,16 +161,18 @@
     for(const d of cache.keys())if(d<dates(base,30)[0])cache.delete(d)
     try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(cache)))}catch{}
     paint(false)
-    if(attempt<2&&days.some(d=>!cache.has(d))){
+    if(attempt<2&&days.some(d=>!converted(d))){
       el('status').textContent+=' 將自動重試。'
       retryTimer=setTimeout(()=>{
         if(signal.aborted)return
+        if(days.every(converted))return
         if(document.hidden){lastCheck=0;return}
         load(span,attempt+1)
       },attempt===0?4000:20000)
     }
   }
   document.querySelectorAll('[data-series]').forEach(b=>b.onclick=()=>setSeries(b.dataset.series))
+  currency.onchange=weight.onchange=()=>setSeries(series)
   setSeries(series)
   document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>load(Number(b.dataset.days)))
   el('retry').onclick=()=>load(span)
@@ -166,7 +197,7 @@
   }
   plot.onclick=pointAt
   function refresh(){
-    if(!document.hidden&&(today()!==base||!loading&&Date.now()-lastCheck>3600000&&days.some(d=>!cache.has(d))))load(span)
+    if(!document.hidden&&(today()!==base||!loading&&Date.now()-lastCheck>3600000&&days.some(d=>!converted(d))))load(span)
   }
   window.addEventListener('pageshow',refresh)
   document.addEventListener('visibilitychange',refresh)

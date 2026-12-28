@@ -233,3 +233,10 @@ footer{background:#fff}
 #hist-change[data-sign="up"]{color:#a52a22}
 #hist-change[data-sign="down"]{color:#006543}
 #history>small+small{margin-top:7px}
+#hist-options:not([hidden]){display:grid;grid-template-columns:1fr 1.2fr;gap:10px;margin-bottom:10px}
+#hist-options label{font-size:13px;color:#52655d;min-width:0}
+#hist-options select{display:block;margin:3px 0;width:100%;min-height:44px;padding:0 6px;border:1px solid #afc4b6;border-radius:10px;background:#fffefa;color:#183d2b;font-size:16px}
+#hist-count{text-align:center;color:#52655d;font-size:13px}
+#hist-max-date{color:#895305}
+#hist-min-date{color:#086446}
+#history table{font-size:clamp(11px,3.3vw,15px)}
