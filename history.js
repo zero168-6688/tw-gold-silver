@@ -1,6 +1,9 @@
 'use strict';
 (()=>{
   const el=id=>document.getElementById('hist-'+id)
+  const labels={ratio:'金銀比',gold:'黃金',silver:'白銀'}
+  let series=document.body.dataset.page
+  if(!Object.hasOwn(labels,series))series='ratio'
   const day=86400000,iso=t=>new Date(t).toISOString().slice(0,10)
   const today=()=>iso(Date.now()+8*3600000)
   const dates=(base,n)=>Array.from({length:n},(_,i)=>iso(Date.parse(base)-(n-i)*day))
@@ -21,8 +24,8 @@
         cache.set(d,{gold:q.gold,silver:q.silver,ratio:q.gold/q.silver})
     }
   }catch{}
-  async function readDay(d,signal){
-    const path='/v1/currencies/usd.min.json'
+  async function readDay(d,signal,retry){
+    const path='/v1/currencies/usd'+(retry?'':'.min')+'.json'
     const sources=['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+d+path,'https://'+d+'.currency-api.pages.dev'+path]
     for(const url of sources){
       if(signal.aborted)return null
@@ -30,7 +33,7 @@
       const timer=setTimeout(abort,5000)
       signal.addEventListener('abort',abort,{once:true})
       try{
-        const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})
+        const r=await fetch(url,{cache:retry?'reload':'default',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})
         if(r.ok){
           const quote=parse(await r.json(),d)
           if(quote)return quote
@@ -40,35 +43,45 @@
     return null
   }
   let pinned=false,span=7,days=[],base,active,selected,lastCheck=0
+  let loading=false,retryTimer,drag=null
+  function setSeries(next){
+    series=next
+    el('title').textContent=labels[series]+(series==='ratio'?'歷史走勢':'價格走勢')
+    el('unit').textContent=(series==='ratio'?'國際金銀比':'美元／金衡盎司')+' · 左右滑動圖表查價'
+    document.querySelectorAll('[data-series]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.series===series)))
+    if(days.length)paint(loading)
+  }
   function inspect(i){
     selected=days[i]
     const q=cache.get(selected)
     el('slider').value=i
-    const msg=selected+'　'+(q?'1 : '+number(q.ratio):'尚無資料')
+    const msg=selected+'　'+(q?(series==='ratio'?'1 : ':'US$ ')+number(q[series]):'尚無資料')
     el('slider').setAttribute('aria-valuetext',msg)
     el('point').textContent=msg
     const marker=el('marker')
     if(marker){marker.setAttribute('x1',x(i));marker.setAttribute('x2',x(i))}
   }
-  const x=i=>49+263*i/(days.length-1)
+  const left=()=>series==='gold'?62:49
+  const x=i=>left()+(310-left())*i/(days.length-1)
   function chart(rows,low,high){
     const pad=Math.max(.05,(high-low)*.12),lo=low-pad,hi=high+pad
     const y=v=>12+128*(hi-v)/(hi-lo)
     let svg='<svg viewBox="0 0 326 170" aria-hidden="true">'
     for(const v of [hi,(hi+lo)/2,lo]){
-      svg+='<path d="M49 '+y(v)+'H312" stroke="#d7e4db"/><text x="43" y="'+(y(v)+4)+'" text-anchor="end">'+number(v)+'</text>'
+      svg+='<path d="M'+left()+' '+y(v)+'H312" stroke="#d7e4db"/><text x="'+(left()-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+number(v)+'</text>'
     }
     let path='',dots=''
     rows.forEach((q,i)=>{
       if(!q)return
-      path+=(rows[i-1]?'L':'M')+x(i)+' '+y(q.ratio)+' '
-      dots+='<circle cx="'+x(i)+'" cy="'+y(q.ratio)+'" r="'+(span===7?3.5:2.5)+'" fill="#086446"/>'
+      path+=(rows[i-1]?'L':'M')+x(i)+' '+y(q[series])+' '
+      dots+='<circle cx="'+x(i)+'" cy="'+y(q[series])+'" r="'+(span===7?3.5:2.5)+'" fill="#086446"/>'
     })
     for(const i of [0,Math.floor(span/2),span-1])svg+='<text x="'+x(i)+'" y="162" text-anchor="middle">'+days[i].slice(5).replace('-','/')+'</text>'
     el('plot').innerHTML=svg+'<line id="hist-marker" y1="6" y2="145" stroke="#b47e19" stroke-dasharray="4 3"/><path d="'+path+'" fill="none" stroke="#086446" stroke-width="2.4" stroke-linejoin="round"/>'+dots+'</svg>'
   }
-  function paint(loading){
-    const rows=days.map(d=>cache.get(d)),values=rows.filter(Boolean).map(q=>q.ratio)
+  function paint(busy){
+    loading=busy
+    const rows=days.map(d=>cache.get(d)),values=rows.filter(Boolean).map(q=>q[series])
     const n=values.length,missing=span-n
     el('status').textContent=loading?'載入每日紀錄中… '+n+' / '+span:!n?'尚未取得歷史資料，請稍後重試。':missing?'已取得 '+n+' 天，另有 '+missing+' 天缺少資料。':'已取得 '+n+' 天的每日參考值。'
     el('retry').hidden=loading||!missing
@@ -77,6 +90,11 @@
       const low=Math.min(...values),high=Math.max(...values)
       el('low').textContent=number(low)
       el('high').textContent=number(high)
+      el('mean').textContent=number(values.reduce((a,b)=>a+b,0)/n)
+      const first=rows[0]?.[series],last=rows[span-1]?.[series]
+      const pct=first&&last?Math.round((last/first-1)*10000)/100:null
+      el('change').textContent=pct===null?'—':(pct>0?'+':'')+number(pct||0)+'%'
+      el('change').dataset.sign=pct>0?'up':pct<0?'down':'flat'
       chart(rows,low,high)
       el('slider').max=span-1
       inspect(days.includes(selected)?days.indexOf(selected):rows.map(Boolean).lastIndexOf(true))
@@ -86,11 +104,14 @@
       return '<tr><th scope="row">'+d.slice(2).replaceAll('-','/')+'</th>'+(q?'<td>'+number(q.gold)+'</td><td>'+number(q.silver)+'</td><td>'+number(q.ratio)+'</td>':'<td colspan="3">'+(loading?'讀取中':'無資料')+'</td>')+'</tr>'
     }).reverse().join('')
   }
-  async function load(n){
+  async function load(n,attempt=0){
+    clearTimeout(retryTimer)
+    if(!attempt)drag=null
     active?.abort()
     active=new AbortController()
     const signal=active.signal
-    lastCheck=Date.now();base=today();span=n;days=dates(base,n);selected=null;pinned=false
+    lastCheck=Date.now();base=today();span=n;days=dates(base,n)
+    if(!attempt){selected=null;pinned=false}
     el('range').textContent=days[0]+' 至 '+days[n-1]
     document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.days)===span)))
     const pending=days.filter(d=>!cache.has(d))
@@ -98,7 +119,7 @@
     let failures=0
     async function worker(){
       while(pending.length&&!signal.aborted&&failures<6){
-        const d=pending.pop(),q=await readDay(d,signal)
+        const d=pending.pop(),q=await readDay(d,signal,attempt>0)
         if(signal.aborted)return
         if(q){cache.set(d,q);failures=0}
         else failures++
@@ -111,17 +132,41 @@
     for(const d of cache.keys())if(d<dates(base,30)[0])cache.delete(d)
     try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(cache)))}catch{}
     paint(false)
+    if(attempt<2&&days.some(d=>!cache.has(d))){
+      el('status').textContent+=' 將自動重試。'
+      retryTimer=setTimeout(()=>{
+        if(signal.aborted)return
+        if(document.hidden){lastCheck=0;return}
+        load(span,attempt+1)
+      },attempt===0?4000:20000)
+    }
   }
+  document.querySelectorAll('[data-series]').forEach(b=>b.onclick=()=>setSeries(b.dataset.series))
+  setSeries(series)
   document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>load(Number(b.dataset.days)))
   el('retry').onclick=()=>load(span)
   el('slider').oninput=e=>{pinned=true;inspect(Number(e.target.value))}
-  el('plot').onclick=e=>{
+  const plot=el('plot')
+  function pointAt(e){
+    const box=plot.getBoundingClientRect()
+    if(!box.width)return
     pinned=true
-    const box=el('plot').getBoundingClientRect()
-    inspect(Math.min(span-1,Math.max(0,Math.round(((e.clientX-box.left)*326/box.width-49)*(span-1)/263))))
+    const fraction=((e.clientX-box.left)*326/box.width-left())/(310-left())
+    inspect(Math.min(span-1,Math.max(0,Math.round(fraction*(span-1)))))
   }
+  plot.onpointerdown=e=>{
+    if(e.isPrimary===false||e.button!==0)return
+    drag=e.pointerId
+    plot.setPointerCapture?.(drag)
+    pointAt(e)
+  }
+  plot.onpointermove=e=>{if(drag===e.pointerId)pointAt(e)}
+  plot.onpointerup=plot.onpointercancel=plot.onlostpointercapture=e=>{
+    if(drag===e.pointerId)drag=null
+  }
+  plot.onclick=pointAt
   function refresh(){
-    if(!document.hidden&&(today()!==base||Date.now()-lastCheck>3600000&&days.some(d=>!cache.has(d))))load(span)
+    if(!document.hidden&&(today()!==base||!loading&&Date.now()-lastCheck>3600000&&days.some(d=>!cache.has(d))))load(span)
   }
   window.addEventListener('pageshow',refresh)
   document.addEventListener('visibilitychange',refresh)
