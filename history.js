@@ -80,7 +80,8 @@
   }
   function inspect(i){
     selected=days[i]
-    el('steps').hidden=span<=30
+    el('steps').hidden=false
+    el('latest').disabled=i===lastValid
     el('prev').disabled=i===0
     el('next').disabled=i===span-1
     const q=converted(selected)
@@ -91,14 +92,16 @@
     const marker=el('marker')
     if(marker){marker.setAttribute('x1',x(i));marker.setAttribute('x2',x(i))}
   }
-  const left=()=>series==='compare'?55:series==='gold'?(inTwd()?76:62):49
-  const x=i=>left()+(310-left())*i/(days.length-1)
+  let lastValid=-1,W=326,H=192
+  const modal=el('modal')
+  const left=()=>series==='compare'?(modal.open?70:59):series==='gold'?(inTwd()?91:74):modal.open?61:49
+  const x=i=>left()+(W-(modal.open?24:19)-left())*i/(days.length-1)
   function chart(rows,low,high){
     const pad=Math.max(.05,(high-low)*.12),lo=low-pad,hi=high+pad
-    const y=v=>12+128*(hi-v)/(hi-lo)
-    let svg='<svg viewBox="0 0 326 170" aria-hidden="true">'
+    const y=v=>14+(H-46)*(hi-v)/(hi-lo)
+    let svg='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
     for(const v of [hi,(hi+lo)/2,lo]){
-      svg+='<path d="M'+left()+' '+y(v)+'H312" stroke="#d7e4db"/><text x="'+(left()-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+number(v)+'</text>'
+      svg+='<path d="M'+left()+' '+y(v)+'H'+(W-17)+'"  stroke="#d7e4db"/><text x="'+(left()-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+number(v)+'</text>'
     }
     let path='',dots=''
     rows.forEach((q,i)=>{
@@ -108,8 +111,8 @@
         dots+='<rect x="'+(x(i)-5)+'" y="'+(y(q[series])-5)+'" width="10" height="10" rx="5" stroke="'+(q[series]===low?'#086446':'#ad6e03')+'" stroke-width="2" fill="#fffefa"/>'
       if(span<=30||!rows[i-1]||!rows[i+1]||q[series]===low||q[series]===high)dots+='<circle cx="'+x(i)+'" cy="'+y(q[series])+'" r="'+(span===7?3.5:span<=30?2.5:1.5)+'" fill="#086446"/>'
     })
-    for(const i of [0,Math.floor(span/2),span-1])svg+='<text x="'+x(i)+'" y="162" text-anchor="middle">'+days[i].slice(5).replace('-','/')+'</text>'
-    el('plot').innerHTML=svg+'<line id="hist-marker" y1="6" y2="145" stroke="#b47e19" stroke-dasharray="4 3"/><path d="'+path+'" fill="none" stroke="#086446" stroke-width="'+(span>90?1.4:span>30?1.9:2.4)+'"  stroke-linejoin="round"/>'+dots+'</svg>'
+    for(const i of [0,Math.floor(span/2),span-1])svg+='<text x="'+x(i)+'" y="'+(H-8)+'"  text-anchor="middle">'+days[i].slice(5).replace('-','/')+'</text>'
+    el('plot').innerHTML=svg+'<line id="hist-marker" y1="6" y2="'+(H-27)+'"  stroke="#b47e19" stroke-dasharray="4 3"/><path d="'+path+'" fill="none" stroke="#086446" stroke-width="'+(span>90?1.4:span>30?1.9:2.4)+'"  stroke-linejoin="round"/>'+dots+'</svg>'
   }
   let returns=[]
   function percent(v){
@@ -117,7 +120,7 @@
     return (r>0?'+':'')+number(r||0)+'%'
   }
   function comparePoint(i){
-    el('asof').textContent=days[0]+' 至 '+days[i]
+
     const q=returns[i]
     for(const k of ['gold','silver'])el(k+'-pct').textContent=q?percent(q[k]):'—'
     const gap=q?Math.round((q.gold-q.silver)*100)/100:0
@@ -130,11 +133,11 @@
     const vals=returns.filter(Boolean).flatMap(q=>[q.gold,q.silver])
     const min=Math.min(0,...vals),max=Math.max(0,...vals)
     const pad=Math.max(.05,(max-min)*.12),lo=min-pad,hi=max+pad
-    const y=v=>12+128*(hi-v)/(hi-lo)
-    let svg='<svg viewBox="0 0 326 170" aria-hidden="true">'
+    const y=v=>14+(H-46)*(hi-v)/(hi-lo)
+    let svg='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
     for(const v of [hi,0,lo]){
       const label=(v===0?'0':v.toFixed(Math.abs(v)>=100?0:2))+'%'
-      svg+='<path d="M55 '+y(v)+'H312" stroke="'+(v===0?'#78988b':'#d7e4db')+'"/><text x="50" y="'+(y(v)+4)+'" text-anchor="end">'+label+'</text>'
+      svg+='<path d="M'+left()+' '+y(v)+'H'+(W-17)+'"  stroke="'+(v===0?'#78988b':'#d7e4db')+'"/><text x="'+(left()-5)+'" y="'+(y(v)+4)+'" text-anchor="end">'+label+'</text>'
     }
     for(const k of ['gold','silver']){
       const color=k==='gold'?'#ad6900':'#235b82'
@@ -146,18 +149,28 @@
       })
       svg+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="'+(span>90?1.4:2.2)+'" stroke-linejoin="round"'+(k==='silver'?' stroke-dasharray="5 2"':'')+'/>'+dots
     }
-    for(const i of [0,Math.floor(span/2),span-1])svg+='<text x="'+x(i)+'" y="162" text-anchor="middle">'+days[i].slice(5).replace('-','/')+'</text>'
-    el('plot').innerHTML=svg+'<line id="hist-marker" y1="6" y2="145" stroke="#264734" stroke-dasharray="3 3"/></svg>'
+    for(const i of [0,Math.floor(span/2),span-1])svg+='<text x="'+x(i)+'" y="'+(H-8)+'"  text-anchor="middle">'+days[i].slice(5).replace('-','/')+'</text>'
+    el('plot').innerHTML=svg+'<line id="hist-marker" y1="6" y2="'+(H-27)+'"  stroke="#264734" stroke-dasharray="3 3"/></svg>'
   }
   function paint(busy){
     loading=busy
     const rows=days.map(converted)
     const n=rows.filter(Boolean).length,missing=span-n
+    lastValid=rows.map(Boolean).lastIndexOf(true)
+    W=326;H=192
+    if(modal.open){
+      W=Math.max(270,el('plot').clientWidth)
+      H=Math.max(132,el('plot').clientHeight)
+      el('heading').textContent=labels[series]+(series==='ratio'?'':inTwd()?' · 新台幣':' · 美元')
+      if(series!=='ratio'&&series!=='compare')el('heading').textContent+='／'+weight.selectedOptions[0].textContent
+      el('heading').textContent+=' · '+(span===365?'1 年':span+' 天')
+    }
     el('count').textContent='有效資料 '+n+'／'+span+' 天'+(!loading&&missing?' · 缺 '+days.filter((d,i)=>!rows[i]).slice(0,3).map(d=>d.slice(5).replace('-','/')).join('、')+(missing>3?' 等日期':''):'')
     el('status').textContent=loading?'載入每日紀錄中… '+n+' / '+span:!n?'尚未取得歷史資料，請稍後重試。':missing?'已取得 '+n+' 天，另有 '+missing+' 天缺少資料。':'已取得 '+n+' 天的每日參考值。'
     el('retry').hidden=loading||!missing
     const dual=series==='compare'
     el('visual').hidden=!n||dual&&!rows[0]
+    el('expand').hidden=el('visual').hidden
     if(dual&&!rows[0]&&!loading)el('status').textContent='缺少首日資料，無法計算漲跌幅。請改選其他區間或重試。'
     if(!el('visual').hidden){
       if(dual)dualChart(rows)
@@ -179,6 +192,8 @@
       el('slider').max=span-1
       inspect(dual&&!pinned?span-1:days.includes(selected)?days.indexOf(selected):dual?span-1:rows.map(Boolean).lastIndexOf(true))
     }
+    if(modal.open&&visual.hidden)modal.close()
+    if(footer)clearControls()
     el('rows').innerHTML=days.map((d,i)=>{
       const q=rows[i]
       return '<tr><th scope="row">'+d.slice(2).replaceAll('-','/')+'</th>'+(q?'<td>'+number(q.gold)+'</td><td>'+number(q.silver)+'</td><td>'+number(q.ratio)+'</td>':'<td colspan="3">'+(loading?'讀取中':'無資料')+'</td>')+'</tr>'
@@ -277,12 +292,60 @@
   }
   el('prev').onclick=()=>step(-1)
   el('next').onclick=()=>step(1)
+  el('latest').onclick=()=>{
+    if(lastValid<0)return
+    pinned=true
+    inspect(lastValid)
+  }
+  const visual=el('visual')
+  const footer=document.querySelector?.('body > footer')
+  function clearControls(){
+    if(!footer)return
+    const box=el('controls').getBoundingClientRect()
+    const top=footer.getBoundingClientRect().top
+    footer.classList.toggle('hist-clear',!modal.open&&!visual.hidden&&box.top<window.innerHeight&&box.bottom>top-6)
+  }
+  function redraw(){
+    if(modal.open){
+      if(visual.hidden){modal.close();return}
+      paint(loading)
+    }
+    clearControls()
+  }
+  el('expand').onclick=()=>{
+    if(modal.open||visual.hidden)return
+    el('slot').style.minHeight=visual.offsetHeight+'px'
+    el('stage').append(visual)
+    modal.showModal()
+    document.documentElement.classList.add('hist-lock')
+    drag=null
+    redraw()
+  }
+  el('close').onclick=()=>modal.close()
+  modal.onclose=()=>{
+    document.documentElement.classList.remove('hist-lock')
+    el('slot').append(visual)
+    el('slot').style.minHeight=''
+    drag=null
+    paint(loading)
+    el('expand').focus({preventScroll:true})
+    clearControls()
+  }
+  window.addEventListener('resize',redraw)
+  window.addEventListener('scroll',clearControls,{passive:true})
+  if(typeof ResizeObserver!=='undefined'){
+    new ResizeObserver(clearControls).observe(el('controls'))
+    new ResizeObserver(()=>{
+      const area=el('plot')
+      if(modal.open&&!visual.hidden&&(W!==Math.max(270,area.clientWidth)||H!==Math.max(132,area.clientHeight)))redraw()
+    }).observe(el('plot'))
+  }
   const plot=el('plot')
   function pointAt(e){
     const box=plot.getBoundingClientRect()
     if(!box.width)return
     pinned=true
-    const fraction=((e.clientX-box.left)*326/box.width-left())/(310-left())
+    const fraction=((e.clientX-box.left)*W/box.width-left())/(W-(modal.open?24:19)-left())
     inspect(Math.min(span-1,Math.max(0,Math.round(fraction*(span-1)))))
   }
   plot.onpointerdown=e=>{
