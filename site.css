@@ -198,3 +198,27 @@ footer{background:#fff}
 .daily-usd{font-weight:650;font-size:14px;color:#d8e7dd;margin-top:16px}
 .daily p a{color:#07543b;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:350px){.daily-links{gap:3px}.daily-links a{font-size:12px}}
+
+#history{background:#fffefa;border:1px solid #dbe3d9;border-radius:18px;padding:16px;margin:16px 0;font-variant-numeric:tabular-nums}
+#history h2{margin:0}
+#hist-range,#hist-status,#history small{display:block;font-size:13px;color:#52655d;line-height:1.7}
+#history a{text-decoration:underline;text-underline-offset:3px}
+.hist-tabs,.hist-stats{display:flex;text-align:center;margin:12px 0}
+.hist-tabs{background:#eff3eb;border-radius:14px;padding:3px}
+.hist-tabs button,.hist-stats div{flex:1}
+.hist-tabs button,#hist-retry{min-height:44px;font-size:15px;font-weight:650;border-radius:11px}
+.hist-tabs [aria-pressed=true]{color:#ffedbb;background:#084b35}
+.hist-stats{font-size:13px;color:#52655d}
+.hist-stats b{display:block;color:#0a4833;font-size:21px}
+.hist-stats div+div{border-left:1px solid #dbe3d9}
+#hist-plot svg{display:block;width:100%;height:auto;stroke:none;fill:#52655d;font:11px system-ui;cursor:crosshair}
+#hist-point{display:block;text-align:center;color:#074831;font-weight:700;margin-top:7px}
+#hist-slider{width:100%;margin:0;accent-color:#096647;height:44px}
+#history details{padding:0 8px 4px;background:#f3f6ee}
+#history summary{padding:11px 3px}
+#history table{border-collapse:collapse;width:100%;font-size:clamp(12px,3.5vw,15px);text-align:right}
+#history th:first-child{text-align:left;font-weight:500}
+#history td,#history th{padding:8px 0;border-top:1px solid #dbe3d9}
+#history td:last-child{font-weight:700}
+#hist-retry{text-decoration:underline}
+@media(max-width:360px){#history{padding:10px}#history details{padding-inline:4px}}

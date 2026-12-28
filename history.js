@@ -1,0 +1,130 @@
+'use strict';
+(()=>{
+  const el=id=>document.getElementById('hist-'+id)
+  const day=86400000,iso=t=>new Date(t).toISOString().slice(0,10)
+  const today=()=>iso(Date.now()+8*3600000)
+  const dates=(base,n)=>Array.from({length:n},(_,i)=>iso(Date.parse(base)-(n-i)*day))
+  const key='twgs:reference-days:v1'
+  const number=n=>n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})
+  const valid=x=>Number.isFinite(x)&&x>0
+  function parse(data,date){
+    if(data?.date!==date||!valid(data.usd?.xau)||!valid(data.usd?.xag))return null
+    const gold=1/data.usd.xau,silver=1/data.usd.xag,ratio=gold/silver
+    return [gold,silver,ratio].every(valid)?{gold,silver,ratio}:null
+  }
+  const cache=new Map()
+  try{
+    const saved=JSON.parse(localStorage.getItem(key)||'{}')
+    for(const d of dates(today(),30)){
+      const q=saved[d]
+      if(valid(q?.gold)&&valid(q?.silver)&&valid(q.gold/q.silver))
+        cache.set(d,{gold:q.gold,silver:q.silver,ratio:q.gold/q.silver})
+    }
+  }catch{}
+  async function readDay(d,signal){
+    const path='/v1/currencies/usd.min.json'
+    const sources=['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+d+path,'https://'+d+'.currency-api.pages.dev'+path]
+    for(const url of sources){
+      if(signal.aborted)return null
+      const controller=new AbortController(),abort=()=>controller.abort()
+      const timer=setTimeout(abort,5000)
+      signal.addEventListener('abort',abort,{once:true})
+      try{
+        const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})
+        if(r.ok){
+          const quote=parse(await r.json(),d)
+          if(quote)return quote
+        }
+      }catch{}finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
+    }
+    return null
+  }
+  let pinned=false,span=7,days=[],base,active,selected,lastCheck=0
+  function inspect(i){
+    selected=days[i]
+    const q=cache.get(selected)
+    el('slider').value=i
+    const msg=selected+'　'+(q?'1 : '+number(q.ratio):'尚無資料')
+    el('slider').setAttribute('aria-valuetext',msg)
+    el('point').textContent=msg
+    const marker=el('marker')
+    if(marker){marker.setAttribute('x1',x(i));marker.setAttribute('x2',x(i))}
+  }
+  const x=i=>49+263*i/(days.length-1)
+  function chart(rows,low,high){
+    const pad=Math.max(.05,(high-low)*.12),lo=low-pad,hi=high+pad
+    const y=v=>12+128*(hi-v)/(hi-lo)
+    let svg='<svg viewBox="0 0 326 170" aria-hidden="true">'
+    for(const v of [hi,(hi+lo)/2,lo]){
+      svg+='<path d="M49 '+y(v)+'H312" stroke="#d7e4db"/><text x="43" y="'+(y(v)+4)+'" text-anchor="end">'+number(v)+'</text>'
+    }
+    let path='',dots=''
+    rows.forEach((q,i)=>{
+      if(!q)return
+      path+=(rows[i-1]?'L':'M')+x(i)+' '+y(q.ratio)+' '
+      dots+='<circle cx="'+x(i)+'" cy="'+y(q.ratio)+'" r="'+(span===7?3.5:2.5)+'" fill="#086446"/>'
+    })
+    for(const i of [0,Math.floor(span/2),span-1])svg+='<text x="'+x(i)+'" y="162" text-anchor="middle">'+days[i].slice(5).replace('-','/')+'</text>'
+    el('plot').innerHTML=svg+'<line id="hist-marker" y1="6" y2="145" stroke="#b47e19" stroke-dasharray="4 3"/><path d="'+path+'" fill="none" stroke="#086446" stroke-width="2.4" stroke-linejoin="round"/>'+dots+'</svg>'
+  }
+  function paint(loading){
+    const rows=days.map(d=>cache.get(d)),values=rows.filter(Boolean).map(q=>q.ratio)
+    const n=values.length,missing=span-n
+    el('status').textContent=loading?'載入每日紀錄中… '+n+' / '+span:!n?'尚未取得歷史資料，請稍後重試。':missing?'已取得 '+n+' 天，另有 '+missing+' 天缺少資料。':'已取得 '+n+' 天的每日參考值。'
+    el('retry').hidden=loading||!missing
+    el('visual').hidden=!n
+    if(n){
+      const low=Math.min(...values),high=Math.max(...values)
+      el('low').textContent=number(low)
+      el('high').textContent=number(high)
+      chart(rows,low,high)
+      el('slider').max=span-1
+      inspect(days.includes(selected)?days.indexOf(selected):rows.map(Boolean).lastIndexOf(true))
+    }
+    el('rows').innerHTML=days.map((d,i)=>{
+      const q=rows[i]
+      return '<tr><th scope="row">'+d.slice(2).replaceAll('-','/')+'</th>'+(q?'<td>'+number(q.gold)+'</td><td>'+number(q.silver)+'</td><td>'+number(q.ratio)+'</td>':'<td colspan="3">'+(loading?'讀取中':'無資料')+'</td>')+'</tr>'
+    }).reverse().join('')
+  }
+  async function load(n){
+    active?.abort()
+    active=new AbortController()
+    const signal=active.signal
+    lastCheck=Date.now();base=today();span=n;days=dates(base,n);selected=null;pinned=false
+    el('range').textContent=days[0]+' 至 '+days[n-1]
+    document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.days)===span)))
+    const pending=days.filter(d=>!cache.has(d))
+    paint(!!pending.length)
+    let failures=0
+    async function worker(){
+      while(pending.length&&!signal.aborted&&failures<6){
+        const d=pending.pop(),q=await readDay(d,signal)
+        if(signal.aborted)return
+        if(q){cache.set(d,q);failures=0}
+        else failures++
+        if(q&&!pinned&&(!selected||d>selected))selected=d
+        paint(true)
+      }
+    }
+    await Promise.all([worker(),worker(),worker()])
+    if(signal.aborted)return
+    for(const d of cache.keys())if(d<dates(base,30)[0])cache.delete(d)
+    try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(cache)))}catch{}
+    paint(false)
+  }
+  document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>load(Number(b.dataset.days)))
+  el('retry').onclick=()=>load(span)
+  el('slider').oninput=e=>{pinned=true;inspect(Number(e.target.value))}
+  el('plot').onclick=e=>{
+    pinned=true
+    const box=el('plot').getBoundingClientRect()
+    inspect(Math.min(span-1,Math.max(0,Math.round(((e.clientX-box.left)*326/box.width-49)*(span-1)/263))))
+  }
+  function refresh(){
+    if(!document.hidden&&(today()!==base||Date.now()-lastCheck>3600000&&days.some(d=>!cache.has(d))))load(span)
+  }
+  window.addEventListener('pageshow',refresh)
+  document.addEventListener('visibilitychange',refresh)
+  setInterval(refresh,60000)
+  load(7)
+})()
