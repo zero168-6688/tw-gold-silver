@@ -808,7 +808,7 @@ else if(k==='mass')renderMass()
 else if(k==='home')app.innerHTML=estimateHTML()+homeMarket+dailyLinks+'<nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+teaser42+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||guides42+feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
 if(pageCrumbs && k===currentPage())app.querySelector?.('.back')?.replaceWith(pageCrumbs)
-app.insertAdjacentHTML('beforeend','<div class="note"><nav class="info43" aria-label="網站資訊"><a href="about.html">關於本站</a><a href="privacy.html">隱私權政策</a><a href="disclaimer.html">免責聲明</a><a href="contact.html">聯絡我們</a></nav>台灣金銀網　V4.3.0 測試版</div>')
+app.insertAdjacentHTML('beforeend','<div class="note"><nav class="info43" aria-label="網站資訊"><a href="about.html">關於本站</a><a href="privacy.html">隱私權政策</a><a href="disclaimer.html">免責聲明</a><a href="contact.html">聯絡我們</a></nav>台灣金銀網　V4.5.0 測試版</div>')
 document.querySelectorAll('.bar a').forEach(a=>{if((a.dataset.nav||a.hash)===(k==='tools'||k==='mass'||k==='premium'||k==='profit'||k==='compare'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
   const dest=a.hash.slice(1)
