@@ -403,6 +403,55 @@ function renderProfit(){
   }
   update()
 }
+const selectedForCompare=new Set()
+const compareKey='twgs.compare.selection'
+function specsForCompare(){
+  const specs=catalog.map(c=>({id:c[0],name:c[1],metal:c[2],purity:c[3],...coinSpec(c),basis:'純金屬含量'}))
+  for(const [id,name,metal,amount,purity] of bars){
+    let [n,unit]=amount.split(' '),weight=Number(n),basis='按標示規格概算'
+    if(id==='bot-tael'||id==='bot-swiss'){
+      weight=Number((weight*units.find(u=>u[0]===unit)[1]*Number(purity)/100).toFixed(6))
+      unit='公克';basis='依總重與純度估算'
+    }
+    if(id==='royal-100g'){weight=3.215;unit='金衡盎司';basis='約含純銀'}
+    specs.push({id,name,metal,amount,purity,weight,unit,basis})
+  }
+  return new Map(specs.map(s=>[s.id,s]))
+}
+function pickFavorites(){
+  const chosen=selectedForCompare, specs=specsForCompare(),fav=window.twFavorites
+  for(const id of chosen)if(!fav.has(id))chosen.delete(id)
+  const bar=$('#pick-bar')
+  if(!bar)return
+  bar.hidden=!fav.size()
+  const inputs=[]
+  function sync(){
+    const first=specs.get([...chosen][0])
+    for(const [box,id] of inputs){
+      box.checked=chosen.has(id)
+      box.disabled=!box.checked&&(chosen.size>=3||!!first&&first.metal!==specs.get(id).metal)
+    }
+    $('#pick-go').disabled=!chosen.size
+    $('#pick-go').textContent='帶入比價（'+chosen.size+'）'
+    $('#pick-note').textContent=first?'已選'+(first.metal==='金'?'黃金':'白銀')+' · 最多 3 款':'勾選 1 至 3 款同類金屬'
+    $('#pick-reset').hidden=!chosen.size
+  }
+  for(const row of document.querySelectorAll('#atlas-list .fav-row')){
+    const id=row.querySelector('.fav-star').id.slice(4)
+    const label=document.createElement('label'),box=document.createElement('input')
+    box.type='checkbox';box.setAttribute('aria-label','比價 '+specs.get(id).name+' '+specs.get(id).amount)
+    label.className='pick-check';label.append(box);row.prepend(label)
+    inputs.push([box,id])
+    box.onchange=()=>{if(box.checked)chosen.add(id);else chosen.delete(id);sync()}
+  }
+  $('#pick-reset').onclick=()=>{chosen.clear();sync()}
+  $('#pick-go').onclick=()=>{
+    try{sessionStorage.setItem(compareKey,JSON.stringify([...chosen]))}
+    catch{$('#fav-error').textContent='無法暫存選擇，請到工具中的商品比價計算機選取收藏。';return}
+    location.assign('compare.html#picked')
+  }
+  sync()
+}
 function compareItem(price,qty,weight,unit,fee){
   const cost=price*qty+fee
   const grams=weight*units[unit][1]*qty
@@ -415,7 +464,8 @@ function renderCompare(){
     const id='cmp-'+i+'-'
     return '<form id="'+id+'box" autocomplete="off" aria-label="商品 '+letter+'"'+(i===2?' hidden':'')+'>'+
       '<div class="cmp-head"><strong>商品 '+letter+'</strong><span id="'+id+'unitprice">每克 —</span></div>'+
-      '<div class="pair"><label>每件價格（元）'+field(id+'price','未含運費')+'</label><label>件數'+field(id+'qty','件數','1')+'</label></div>'+
+      '<label>從收藏選取<select id="'+id+'product"></select></label><p class="cmp-summary" hidden id="'+id+'spec"></p>'+
+      '<div class="pair"><label>每件現金價（元）'+field(id+'price','未含運費')+'</label><label>件數'+field(id+'qty','件數','1')+'</label></div>'+
       '<div class="pair"><label>每件純金屬重量'+field(id+'weight','純金或純銀')+'</label><label>重量單位<select id="'+id+'unit">'+options+'</select></label></div>'+
       '<label>整筆運費及其他費用（元）'+field(id+'fee','選填，留空視為 0')+'</label>'+
       '<p class="cmp-summary" id="'+id+'summary"></p>'+
@@ -423,14 +473,72 @@ function renderCompare(){
   }).join('')
   app.innerHTML='<article class="paper premium compare"><a class="back" href="#tools">‹　工具中心</a><h1>金銀商品比價計算機</h1>'+
     '<p class="sub">請比較同一種金屬，以新台幣輸入。重量填每件的純金或純銀含量，不含包裝與其他金屬。</p>'+
+    '<a class="fav-link" href="atlas.html#favorites">從我的金銀收藏挑選 ›</a>'+
+    '<section class="cmp-spot"><div class="cmp-head"><strong>現貨參考價</strong><button type="button" id="cmp-update">更新行情</button></div><div class="pair"><label>比較金屬<select id="cmp-metal"><option value="銀">白銀</option><option value="金">黃金</option></select></label><label>每克新台幣（選填）'+field('cmp-spot','留空採行情')+'</label></div><p class="cmp-summary" id="cmp-stamp"></p>'+marketSources+'</section>'+
     '<div class="cmp-actions"><button id="cmp-demo">帶入銀幣與銀條範例</button><button id="cmp-clear">全部清除</button></div>'+
     cards+'<button id="cmp-add">＋ 加入商品 C</button>'+
     '<section class="banner" aria-live="polite"><div>含費用的每克成本</div><output id="cmp-result">等待比價</output><div id="cmp-ranking"></div></section>'+
-    '<details><summary>怎麼比較不同規格？</summary><p>每克成本＝（每件價格 × 件數＋整筆費用）÷（每件純金屬公克數 × 件數）。若標示的是純金屬重量，直接填入，不需再乘純度。</p><p>範例為假設價格。商品 A 是 3 枚各含 1 金衡盎司純銀的銀幣，商品 B 是 1 條含 100 公克純銀的銀條。比較的是每克成本，未計收藏價值或未來回售價格。</p></details></article>'
+    '<details><summary>怎麼比較不同規格？</summary><p>每克成本＝（每件價格 × 件數＋整筆費用）÷（每件純金屬公克數 × 件數）。若標示的是純金屬重量，直接填入，不需再乘純度。</p><p>範例為假設價格。商品 A 是 3 枚各含 1 金衡盎司純銀的銀幣，商品 B 是 1 條含 100 公克純銀的銀條。含費溢價率＝（每克成本 ÷ 同金屬每克現貨價 − 1）× 100%。負值代表折價。收藏商品按圖鑑規格帶入，若證書另列純重，可選「自行輸入重量」。比較的是每克成本，未計收藏價值或未來回售價格。</p></details></article>'
   const el=id=>$('#cmp-'+id)
   const amt=n=>n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})
   const per=n=>n<0.005?'＜0.01':amt(n)
+  const specs=specsForCompare()
+  const product=i=>specs.get(el(i+'-product').value)
+  function populate(){
+    for(let i=0;i<3;i++){
+      const box=el(i+'-product'),old=box.value
+      box.replaceChildren(new Option('自行輸入重量',''))
+      for(const x of specs.values())if(window.twFavorites?.has(x.id)||old===x.id)
+        box.add(new Option(x.name+' · '+x.amount,x.id))
+      box.value=old
+    }
+  }
+  function apply(i){
+    const x=product(i),item=k=>el(i+'-'+k)
+    item('spec').hidden=!x
+    item('spec').textContent=x?x.name+' · '+x.amount+' · 純度 '+x.purity+'%（'+x.basis+'）':''
+    item('weight').value=x?x.weight:''
+    item('unit').selectedIndex=x?units.findIndex(u=>u[0]===x.unit):0
+    item('weight').readOnly=!!x
+    item('unit').disabled=!!x
+  }
+  let loading=false
+  async function loadSpot(){
+    if(loading)return
+    loading=true
+    el('update').disabled=true;el('update').textContent='更新中…'
+    await Promise.all(Object.keys(quoteFeeds).map(id=>requestQuote(id,true)))
+    loading=false
+    if(!el('update'))return
+    el('update').disabled=false;el('update').textContent='更新行情'
+    refresh()
+  }
+  function spot(metal){
+    const custom=el('spot').value.trim(),stamp=el('stamp')
+    if(custom){
+      const n=profitNumber(custom)
+      stamp.textContent=n>0?'使用自訂每克現貨價，點更新行情可切回自動報價':'請填大於 0 的每克現貨價'
+      return n>0?n:null
+    }
+    const a=quoteState[metal==='金'?'XAU':'XAG'],b=quoteState.USD
+    const q=a?.data,fx=b?.data,now=Date.now()
+    if(!q||!fx||now-fx.time>48*3600000||now-q.time>300000||a.error||b.error){
+      stamp.textContent=loading?'讀取行情中…':'行情未取得或已過期，請更新或輸入每克現貨價。'
+      return null
+    }
+    const value=q.value*fx.value/units[0][1]
+    stamp.textContent='每克 NT$ '+amt(value)+' · 現貨 '+quoteTime.format(q.time)+' · 匯率 '+quoteTime.format(fx.time)+'（台灣時間）'
+    return value
+  }
+  function useMetal(m){
+    if(el('metal').value!==m){el('metal').value=m;el('spot').value=''}
+  }
   function refresh(){
+    const metals=new Set([0,1,2].filter(i=>!el(i+'-box').hidden&&product(i)).map(i=>product(i).metal))
+    el('metal').disabled=!!metals.size
+    if(metals.size===1)useMetal([...metals][0])
+    const basis=spot(el('metal').value)
+    if(metals.size>1)el('stamp').textContent='請改選相同金屬，才能比價。'
     const rows=[],missing=[]
     for(const [i,letter] of ['A','B','C'].entries()){
       const item=k=>el(i+'-'+k)
@@ -458,6 +566,20 @@ function renderCompare(){
       note.hidden=false
       note.textContent='合計 NT$ '+amt(row.cost)+' · 純重 '+massFormat.format(row.grams)+' 公克'
       item('unitprice').textContent='每克 NT$ '+per(row.perGram)
+      if(metals.size<2){
+        const pct=basis?(row.perGram/basis-1)*100:null
+        note.textContent+=' · 含費溢價率 '+(Number.isFinite(pct)?(pct>0?'+':'')+pct.toFixed(2)+'%':'—')
+      }
+    }
+    if(metals.size>1){
+      el('result').textContent='金銀請分開比較'
+      el('ranking').textContent='請選擇同一種金屬的商品'
+      return
+    }
+    if(rows.length===1 && missing.length===1 && el('2-box').hidden && !el('1-price').value && !product(1) && product(0) && rows[0].letter==='A'){
+      el('result').textContent='每克 NT$ '+per(rows[0].perGram)
+      el('ranking').textContent='再填商品 B 即可比較成本'
+      return
     }
     if(missing.length){
       el('result').textContent='等待比價'
@@ -473,7 +595,7 @@ function renderCompare(){
   function third(show){
     el('2-box').hidden=!show
     el('add').hidden=show
-    if(!show)el('2-box').reset()
+    if(!show){el('2-box').reset();apply(2)}
     refresh()
   }
   for(let i=0;i<3;i++){
@@ -481,7 +603,18 @@ function renderCompare(){
     form.onsubmit=e=>e.preventDefault()
     form.oninput=form.onchange=refresh
   }
-  function clear(){el('0-box').reset();el('1-box').reset();third(false)}
+  window.twFavorites?.bind(populate)
+  populate()
+  for(let i=0;i<3;i++){
+    el(i+'-product').onchange=()=>{
+      const id=el(i+'-product').value
+      el(i+'-box').reset();el(i+'-product').value=id;apply(i);refresh()
+    }
+  }
+  el('metal').onchange=()=>{el('spot').value='';refresh()}
+  el('spot').oninput=refresh
+  el('update').onclick=()=>{el('spot').value='';loadSpot()}
+  function clear(){if(location.hash==='#picked'){try{sessionStorage.removeItem(compareKey)}catch{} history.replaceState(null,'',location.pathname)}el('spot').value='';useMetal('銀');el('0-box').reset();el('1-box').reset();apply(0);apply(1);third(false)}
   el('add').onclick=()=>{third(true);el('2-price').focus()}
   el('remove').onclick=()=>third(false)
   el('clear').onclick=clear
@@ -491,6 +624,19 @@ function renderCompare(){
     el('1-price').value='6200';el('1-weight').value='100';el('1-unit').selectedIndex=1
     refresh()
   }
+  if(location.hash==='#picked'){
+    try{
+      const selected=JSON.parse(sessionStorage.getItem(compareKey)||'[]').filter(id=>specs.has(id)&&window.twFavorites?.has(id)).slice(0,3)
+      if(selected.length===3)third(true)
+      selected.forEach((id,i)=>{el(i+'-product').value=id;apply(i)})
+    }catch{}
+  }
+  const panel=el('stamp')
+  const expire=setInterval(()=>{
+    if(!panel.isConnected){clearInterval(expire);return}
+    if(!document.hidden)refresh()
+  },30000)
+  loadSpot()
   refresh()
 }
 const usCoins='https://www.usmint.gov/coins-precious-metal-coins/bullion-coin-programs/'
@@ -584,6 +730,7 @@ function atlasResults(key){
       rows.map(item=>{const [id,name,metal,purity]=item;const {edition,amount}=coinSpec(item);return '<a class="entry" href="'+id+'.html">'+thumb(id)+'<span><b>'+name+'</b><small>'+(edition.startsWith('2026')?'2026 · ':'')+amount+' · 純度 '+purity+'%</small></span></a>'}).join(''):'')+
       (pieces.length&&!saved&&!atlasQuery.trim()?pages.barsGuide.split(/(?=<h2>)/).filter(x=>key==='atlas'||x.startsWith('<h2>'+(selected==='金條'?'黃金':'白銀'))).join(''):'')
     fav?.decorate()
+    if(saved)pickFavorites()
 }
 function renderAtlas(key){
   const item=catalog.find(c=>c[0]===key)
@@ -604,6 +751,7 @@ function renderAtlas(key){
     const saved=location.hash==='#favorites'&&!!window.twFavorites
     const switcher=window.twFavorites?'<div class="fav-panel"><a id="fav-switch" href="'+(saved?'#atlas':'#favorites')+'">'+(saved?'‹ 瀏覽全部':'☆ 我的收藏')+'</a><span>已收藏 <span id="fav-count">0</span> 款</span></div><div class="fav-error" id="fav-error" role="alert"></div>':''
     html=back('home','回首頁')+'<h1>'+(saved?'我的金銀收藏':'金銀圖鑑')+'</h1>'+switcher+'<p class="diagram-note">'+(saved?'只儲存在此瀏覽器，清除網站資料後收藏會消失。點金色星號可取消收藏。':'點星號收藏商品。圖示僅供分類辨識，實物外觀請見商品來源。')+'</p><input type="search" id="atlas-search" aria-label="搜尋圖鑑商品、品牌或重量" placeholder="搜尋商品、品牌或重量" autocomplete="off" maxlength="60">'+(saved?'':'<nav aria-label="金屬分類">'+Object.entries(filters).map(([id,title])=>'<a href="#'+id+'" '+(key===id?'aria-current="page"':'')+'>'+title+'</a>').join('')+'</nav>')+
+      (saved?'<div id="pick-bar" hidden><span id="pick-note"></span><button id="pick-reset">重選</button><button id="pick-go"></button></div>':'')+
       '<div id="atlas-status" role="status"></div><div id="atlas-list"></div>'
   }
   app.innerHTML='<article class="paper catalog">'+html+'</article>'
@@ -797,7 +945,7 @@ if(dailyPage()&&(!location.hash||location.hash==='#'+currentPage())){
   syncMarket()
   return
 }
-const id=location.hash==='#favorites'&&currentPage()==='atlas'?'atlas':location.hash.slice(1)||currentPage(),k=Object.hasOwn(titles,id)?id:'home',story=stories.find(x=>x[0]===k)
+const id=location.hash==='#picked'&&currentPage()==='compare'?'compare':location.hash==='#favorites'&&currentPage()==='atlas'?'atlas':location.hash.slice(1)||currentPage(),k=Object.hasOwn(titles,id)?id:'home',story=stories.find(x=>x[0]===k)
 if(Object.hasOwn(catalogTitles,k)){location.replace(k+'.html');return}
 if(Object.hasOwn(routes,k)&&k!==currentPage()){
   location.replace(routes[k])
@@ -814,7 +962,7 @@ else if(k==='mass')renderMass()
 else if(k==='home')app.innerHTML=estimateHTML()+homeMarket+dailyLinks+'<nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><a class="fav-link" href="atlas.html#favorites"><span>☆　我的金銀收藏</span><span>查看清單 ›</span></a><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+teaser42+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||guides42+feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
 if(pageCrumbs && k===currentPage())app.querySelector?.('.back')?.replaceWith(pageCrumbs)
-app.insertAdjacentHTML('beforeend','<div class="note"><nav class="info43" aria-label="網站資訊"><a href="about.html">關於本站</a><a href="privacy.html">隱私權政策</a><a href="disclaimer.html">免責聲明</a><a href="contact.html">聯絡我們</a></nav>台灣金銀網　V4.8.0 測試版</div>')
+app.insertAdjacentHTML('beforeend','<div class="note"><nav class="info43" aria-label="網站資訊"><a href="about.html">關於本站</a><a href="privacy.html">隱私權政策</a><a href="disclaimer.html">免責聲明</a><a href="contact.html">聯絡我們</a></nav>台灣金銀網　V4.9.0 測試版</div>')
 document.querySelectorAll('.bar a').forEach(a=>{if((a.dataset.nav||a.hash)===(k==='tools'||k==='mass'||k==='premium'||k==='profit'||k==='compare'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
   const dest=a.hash.slice(1)
@@ -825,4 +973,4 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
 })
 if(k==='home'){initEstimate();bindEstimatePanels()}
 syncMarket();window.scrollTo(0,0)}
-window.onhashchange=render;window.onpageshow=render;render()
+window.onhashchange=render;window.onpageshow=()=>{if(currentPage()!=='compare')render()};render()
