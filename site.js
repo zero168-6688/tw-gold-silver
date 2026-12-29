@@ -566,6 +566,7 @@ function atlasText(value){
 }
 function thumb(id){return '<img class="spec-thumb" width="54" height="54" loading="lazy" decoding="async" alt="" src="figures/'+id+'.svg">'}
 function atlasResults(key){
+    const fav=window.twFavorites, saved=location.hash==='#favorites' && !!fav
     const selected=filters[key]
     const terms=atlasText(atlasQuery).trim().split(/\s+/)
     function matches(name,type,issuer,size,purity){
@@ -573,15 +574,16 @@ function atlasResults(key){
       const label=atlasText([name,type,issuer,size,purity+'%'].join(' '))
       return terms.every(t=>/^\d+(?:oz|kg|g|台兩)$/.test(t)?atlasText(size)===t:label.includes(t))
     }
-    const rows=catalog.filter(c=>matches(c[1],c[2]+'幣',c[6],coinSpec(c).amount,c[3]))
-    const pieces=bars.filter(b=>matches(b[1],b[2]+'條',b[5],b[3],b[4]))
+    const rows=catalog.filter(c=>(!saved||fav.has(c[0]))&&matches(c[1],c[2]+'幣',c[6],coinSpec(c).amount,c[3]))
+    const pieces=bars.filter(b=>(!saved||fav.has(b[0]))&&matches(b[1],b[2]+'條',b[5],b[3],b[4]))
     const count=rows.length+pieces.length
-    $('#atlas-status').textContent=!count?'找不到符合的商品，請換個關鍵字或分類。':atlasQuery.trim()?'找到 '+count+' 款商品':''
+    $('#atlas-status').textContent=!count?(saved&&!fav.size()?'還沒有收藏。點「瀏覽全部」後，按商品旁的星號即可加入。':'找不到符合的商品，請換個關鍵字或分類。'):atlasQuery.trim()?'找到 '+count+' 款商品':''
     $('#atlas-list').innerHTML=
       (pieces.length?'<h2>'+(key==='atlas'?'金銀條塊':selected)+' · 共 '+pieces.length+' 款</h2>'+pieces.map(([id,name,metal,size,purity])=>'<a class="entry ingot" href="'+id+'.html">'+thumb(id)+'<span><b>'+name+'</b><small>'+size+' · 純度 '+purity+'%</small></span></a>').join(''):'')+
       (rows.length?'<h2>投資幣 · 共 '+rows.length+' 款</h2><p class="intro">點選幣種查看面額、直徑及規格來源。</p>'+
       rows.map(item=>{const [id,name,metal,purity]=item;const {edition,amount}=coinSpec(item);return '<a class="entry" href="'+id+'.html">'+thumb(id)+'<span><b>'+name+'</b><small>'+(edition.startsWith('2026')?'2026 · ':'')+amount+' · 純度 '+purity+'%</small></span></a>'}).join(''):'')+
-      (pieces.length&&!atlasQuery.trim()?pages.barsGuide.split(/(?=<h2>)/).filter(x=>key==='atlas'||x.startsWith('<h2>'+(selected==='金條'?'黃金':'白銀'))).join(''):'')
+      (pieces.length&&!saved&&!atlasQuery.trim()?pages.barsGuide.split(/(?=<h2>)/).filter(x=>key==='atlas'||x.startsWith('<h2>'+(selected==='金條'?'黃金':'白銀'))).join(''):'')
+    fav?.decorate()
 }
 function renderAtlas(key){
   const item=catalog.find(c=>c[0]===key)
@@ -599,12 +601,16 @@ function renderAtlas(key){
       '<a class="cta" href="#compare">金銀商品比價</a>'+(id==='maple-silver'?'<p>'+link('maple','延伸閱讀｜認識加拿大楓葉銀幣 ›')+'</p>':'')
   }else{
     atlasCategory=key
-    html=back('home','回首頁')+'<h1>金銀圖鑑</h1><p class="diagram-note">圖示僅供分類辨識，實物外觀請見各商品的來源連結。</p><input type="search" id="atlas-search" aria-label="搜尋圖鑑商品、品牌或重量" placeholder="搜尋商品、品牌或重量" autocomplete="off" maxlength="60"><nav aria-label="金屬分類">'+Object.entries(filters).map(([id,title])=>'<a href="#'+id+'" '+(key===id?'aria-current="page"':'')+'>'+title+'</a>').join('')+'</nav>'+
+    const saved=location.hash==='#favorites'&&!!window.twFavorites
+    const switcher=window.twFavorites?'<div class="fav-panel"><a id="fav-switch" href="'+(saved?'#atlas':'#favorites')+'">'+(saved?'‹ 瀏覽全部':'☆ 我的收藏')+'</a><span>已收藏 <span id="fav-count">0</span> 款</span></div><div class="fav-error" id="fav-error" role="alert"></div>':''
+    html=back('home','回首頁')+'<h1>'+(saved?'我的金銀收藏':'金銀圖鑑')+'</h1>'+switcher+'<p class="diagram-note">'+(saved?'只儲存在此瀏覽器，清除網站資料後收藏會消失。點金色星號可取消收藏。':'點星號收藏商品。圖示僅供分類辨識，實物外觀請見商品來源。')+'</p><input type="search" id="atlas-search" aria-label="搜尋圖鑑商品、品牌或重量" placeholder="搜尋商品、品牌或重量" autocomplete="off" maxlength="60">'+(saved?'':'<nav aria-label="金屬分類">'+Object.entries(filters).map(([id,title])=>'<a href="#'+id+'" '+(key===id?'aria-current="page"':'')+'>'+title+'</a>').join('')+'</nav>')+
       '<div id="atlas-status" role="status"></div><div id="atlas-list"></div>'
   }
   app.innerHTML='<article class="paper catalog">'+html+'</article>'
   if(Object.hasOwn(filters,key)){
     const input=$('#atlas-search')
+    if(location.hash==='#favorites'||location.hash==='#atlas')atlasQuery=''
+    window.twFavorites?.bind(()=>atlasResults(key))
     input.value=atlasQuery
     input.oninput=()=>{atlasQuery=input.value;atlasResults(key)}
     atlasResults(key)
@@ -791,7 +797,7 @@ if(dailyPage()&&(!location.hash||location.hash==='#'+currentPage())){
   syncMarket()
   return
 }
-const id=location.hash.slice(1)||currentPage(),k=Object.hasOwn(titles,id)?id:'home',story=stories.find(x=>x[0]===k)
+const id=location.hash==='#favorites'&&currentPage()==='atlas'?'atlas':location.hash.slice(1)||currentPage(),k=Object.hasOwn(titles,id)?id:'home',story=stories.find(x=>x[0]===k)
 if(Object.hasOwn(catalogTitles,k)){location.replace(k+'.html');return}
 if(Object.hasOwn(routes,k)&&k!==currentPage()){
   location.replace(routes[k])
@@ -805,10 +811,10 @@ else if(k==='compare')renderCompare()
 else if(k==='profit')renderProfit()
 else if(k==='premium')renderPremium()
 else if(k==='mass')renderMass()
-else if(k==='home')app.innerHTML=estimateHTML()+homeMarket+dailyLinks+'<nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+teaser42+feed
+else if(k==='home')app.innerHTML=estimateHTML()+homeMarket+dailyLinks+'<nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><a class="fav-link" href="atlas.html#favorites"><span>☆　我的金銀收藏</span><span>查看清單 ›</span></a><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+teaser42+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||guides42+feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
 if(pageCrumbs && k===currentPage())app.querySelector?.('.back')?.replaceWith(pageCrumbs)
-app.insertAdjacentHTML('beforeend','<div class="note"><nav class="info43" aria-label="網站資訊"><a href="about.html">關於本站</a><a href="privacy.html">隱私權政策</a><a href="disclaimer.html">免責聲明</a><a href="contact.html">聯絡我們</a></nav>台灣金銀網　V4.7.0 測試版</div>')
+app.insertAdjacentHTML('beforeend','<div class="note"><nav class="info43" aria-label="網站資訊"><a href="about.html">關於本站</a><a href="privacy.html">隱私權政策</a><a href="disclaimer.html">免責聲明</a><a href="contact.html">聯絡我們</a></nav>台灣金銀網　V4.8.0 測試版</div>')
 document.querySelectorAll('.bar a').forEach(a=>{if((a.dataset.nav||a.hash)===(k==='tools'||k==='mass'||k==='premium'||k==='profit'||k==='compare'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
   const dest=a.hash.slice(1)
