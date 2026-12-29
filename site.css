@@ -321,3 +321,6 @@ html.hist-lock,html.hist-lock body{overflow:hidden;overscroll-behavior:none}
 .lesson42 .sources a,.lesson42 .related{display:block;padding:10px 0;color:#21583e;text-decoration:underline;text-underline-offset:4px}
 .lesson42 .sources{border-top:1px solid #d6dfd6;margin-top:18px;font-size:14px}
 .lesson42 .sources h2{font-size:16px;margin-bottom:0}
+
+.info43{display:flex;justify-content:center;flex-wrap:wrap;column-gap:14px;margin:14px auto 2px}.info43 a{display:inline-flex;align-items:center;min-height:44px;color:#28543f;font-size:14px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.paper.info-page a:not(.cta),.paper p a[href="contact.html"]{color:#13563a;text-decoration:underline;text-underline-offset:3px}.info-page li{line-height:1.8;margin-bottom:8px}.info-page ul{padding-left:1.4em}.info-page .caution43{background:#fcf1d2;padding:15px;border-radius:14px}.info-page{overflow-wrap:anywhere}.info-page .stamp43{font-size:14px;color:#57685f}
