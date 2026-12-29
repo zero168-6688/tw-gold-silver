@@ -357,3 +357,48 @@ html.hist-lock,html.hist-lock body{overflow:hidden;overscroll-behavior:none}
 .compare input[readonly],.compare select:disabled{background:#edf1eb;color:#365242;opacity:1;-webkit-text-fill-color:#365242}
 .compare .cmp-summary:not([hidden]){line-height:1.65}
 .compare .cmp-summary[id$="-summary"]:not([hidden]){background:#eef5ec;padding:9px;border-radius:10px;color:#154731;font-weight:650}
+
+/* 首頁常用工具與行情 */
+body[data-page=home] header{height:64px}
+.home-tools,.home-more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.home-tools a,.home-more a,.home-charts .daily-links a{display:flex;align-items:center;justify-content:center;flex-flow:column;gap:5px;font-size:clamp(13px,3.5vw,15px);font-weight:700;line-height:1.4;min-height:44px;padding:8px 0;margin:0;color:#174833;background:#fffefa;border:1px solid #dce4d9;border-radius:13px}
+.home-tools svg{stroke-width:1.8;color:#18553c}
+.home-tools .fav-link svg{fill:#ffedb4}
+.home-grid{display:grid;gap:12px;align-items:start}
+.home-grid>*{min-width:0}
+.home-grid #estimate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:14px clamp(10px,3.4vw,18px);border-radius:18px}
+#estimate>*{grid-column:1/-1}
+.home-grid #estimate h1{font-size:18px;margin:0}
+.home-grid #estimate .choices{width:100%}
+.home-grid #est-ratio,.home-grid .est-manual{margin:0}
+.home-grid #est-unit{font-size:13px}
+.home-grid .est-prices{margin:2px 0;padding:7px 0;gap:4px}
+.home-grid .est-prices b{font-size:clamp(14px,4vw,18px)}
+.home-grid #est-note:empty{display:none}
+.home-grid #estimate>details{margin:0;border-radius:12px;padding-inline:9px}
+.home-grid #estimate>details>summary{font-size:14px;padding:6px 0;gap:2px 4px}
+.home-grid #estimate>details[open]{padding-bottom:10px}
+.home-grid #estimate>details>summary:after{width:8px;height:8px;margin-right:3px}
+@supports selector(:has(*)){
+ #estimate:not(:has(>details[open]:not(#est-settings)))>details:not(#est-settings){grid-column:auto}
+ #estimate>details:not([open]):not(#est-settings)>summary>small{display:none}
+}
+.home-grid #estimate .cta,.home-grid #market button{border-radius:12px;font-size:14px;font-weight:700}
+.home-grid #market .board{padding:14px;border-radius:18px}
+.home-grid #market .pair{margin:10px 0}
+.home-grid #market .home-source{margin-top:8px}
+.home-grid #market strong{font-size:21px}
+.home-charts{background:#fffefa;padding:12px;border:1px solid #dce4d9;border-radius:18px;margin-top:10px}
+.home-charts h2{font-size:17px;margin:0 0 8px}
+.home-charts .daily-links{margin:0}
+.home-charts .daily-links a{background:#fff3ce;border-color:#f4e3b2}
+.home-more{grid-template-columns:repeat(3,1fr);margin:6px 0 0;gap:0}
+.home-more a{border:0;background:none}
+.home-more a+a{background:linear-gradient(#cedcd1,#cedcd1) left center/1px 18px no-repeat}
+.home-tools a:hover,.home-charts a:hover,.home-more a:hover{background:#e6f1e8}
+@media(min-width:800px){
+ .home-grid{grid-template-columns:1.08fr 1fr;gap:16px}
+ .home-tools{gap:12px}
+ .home-tools a{flex-direction:row;gap:10px;min-height:54px}
+ .home-grid #market .board{padding:18px}
+}
