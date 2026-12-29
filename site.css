@@ -310,3 +310,14 @@ html.hist-lock,html.hist-lock body{overflow:hidden;overscroll-behavior:none}
 .spec-figure strong,.spec-figure span{display:block}
 .spec-figure span{margin-top:4px}
 @media(max-width:400px){.catalog .entry{gap:8px;padding:11px 9px}.catalog .entry small{font-size:13px}}
+
+.read42{margin:12px 0 24px}
+.read42 a{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #d6dfd6;line-height:1.55}
+.read42 a::after{content:"›";margin-left:auto;color:#316048;font-size:21px}
+.read42 small{flex:none;color:#165237;background:#e7efe6;padding:4px 8px;border-radius:7px;font-size:13px}
+.read42 a:hover b,.read42 a:focus b{text-decoration:underline}
+.lesson42 .example{font-size:14px;color:#526357}
+.lesson42 .formula{background:#174631;color:#fff0bc;padding:14px 16px;border-radius:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.lesson42 .sources a,.lesson42 .related{display:block;padding:10px 0;color:#21583e;text-decoration:underline;text-underline-offset:4px}
+.lesson42 .sources{border-top:1px solid #d6dfd6;margin-top:18px;font-size:14px}
+.lesson42 .sources h2{font-size:16px;margin-bottom:0}
