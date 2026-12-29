@@ -8,7 +8,14 @@
 <meta name="description" content="依交易方向手動輸入黃金、白銀的回售價與買入價，按純金屬重量試算金換銀或銀換金，兩個方向的報價分開保存在本機。">
 <link rel="canonical" href="https://twgs.tw/calc/index.html">
 <meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="台灣金銀網"><meta property="og:type" content="website"><meta property="og:title" content="台灣實體金銀比計算機｜金換銀、銀換金｜台灣金銀網"><meta property="og:description" content="依交易方向手動輸入黃金、白銀的回售價與買入價，按純金屬重量試算金換銀或銀換金，兩個方向的報價分開保存在本機。"><meta property="og:url" content="https://twgs.tw/calc/index.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://twgs.tw/calc/index.html#webpage","url":"https://twgs.tw/calc/index.html","name":"台灣實體金銀比計算機｜金換銀、銀換金｜台灣金銀網","description":"依交易方向手動輸入黃金、白銀的回售價與買入價，按純金屬重量試算金換銀或銀換金，兩個方向的報價分開保存在本機。","isPartOf":{"@id":"https://twgs.tw/#website"},"inLanguage":"zh-Hant-TW","breadcrumb":{"@id":"https://twgs.tw/calc/index.html#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://twgs.tw/calc/index.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://twgs.tw/"},{"@type":"ListItem","position":2,"name":"工具中心","item":"https://twgs.tw/tools.html"},{"@type":"ListItem","position":3,"name":"台灣實體金銀比","item":"https://twgs.tw/calc/index.html"}]}]}</script>
 <style>
+.crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:0 5px;margin:0 0 10px;font-size:14px;line-height:1.5;color:#53665c}
+.crumbs a,.crumbs span{display:flex;align-items:center;min-height:44px}
+.crumbs a{color:#14513c;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9bb4a6;padding:0 2px}
+.crumbs a:focus-visible{outline:2px solid #936617}
+.crumbs>*+*::before{content:"";width:6px;height:6px;border:solid #916927;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 10px 0 2px;flex:none}
+
 *{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#193732;font:16px/1.55 system-ui}main{max-width:490px;margin:auto;padding:22px 16px}header,footer,h2{display:flex;align-items:center;justify-content:space-between}h1{font-size:21px;margin:0}small,footer,p,details{font-size:13px;color:#536660}article,section{padding:16px 18px;margin:14px 0;border-radius:20px;background:white;border:1px solid #e2e3db}article{background:linear-gradient(115deg,#103831,#21584b);color:white;text-align:center;padding:20px}strong{display:block;font:600 42px/1.4 system-ui;color:#ffdd91;overflow-wrap:anywhere}#hint{font-size:14px;text-wrap:balance}h2{font-size:17px;margin:0 0 12px}b{color:#905b0a}section+section b{color:#50667e}div.row{display:grid;grid-template-columns:1.45fr 1fr 1.15fr;gap:8px}label{font-size:13px;color:#425752}input,select,button{font:16px system-ui;color:#153a34;border-radius:10px;border:1px solid #cfd8d4;background:#fafbf9;padding:9px;width:100%;height:46px;margin-top:5px}select{padding:4px}button{width:auto;background:white;margin:0;font-size:14px;padding:0 14px}p{margin:10px 0 0}details{padding:14px 0}summary{cursor:pointer}
 main{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
 html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -28,7 +35,7 @@ h2 small{font-weight:500;font-size:14px}
 #cards{display:flex;flex-direction:column;gap:14px;margin:14px 0}
 #cards section,article{margin:0}
 </style>
-<main><a href="../tools.html" style="display:inline-block;color:#14513c;text-decoration:none;font-weight:600;padding:8px 0 14px">‹　工具中心</a><header><h1>台灣實體金銀比</h1><small>V1.3</small></header>
+<main><div role="navigation" aria-label="導覽路徑" class="crumbs"><a href="../">首頁</a><a href="../tools.html">工具中心</a><span aria-current="page">台灣實體金銀比</span></div><header><h1>台灣實體金銀比</h1><small>V1.3</small></header>
 <div class="directions" role="group" aria-label="換算方向"><button id="gs" aria-pressed="true">金換銀</button><button id="sg" aria-pressed="false">銀換金</button></div>
 <p id="explain" aria-live="polite"></p>
 <article aria-live=polite>金銀比（黃金：白銀）<strong id=result>—</strong><div id=hint></div></article>

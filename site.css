@@ -296,3 +296,9 @@ html.hist-lock,html.hist-lock body{overflow:hidden;overscroll-behavior:none}
  #hist-modal #hist-slider{height:32px}
  #hist-modal #hist-point{font-size:14px}
 }
+
+.crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:0 5px;margin:0 0 10px;font-size:14px;line-height:1.5;color:#53665c}
+.crumbs a,.crumbs span{display:flex;align-items:center;min-height:44px}
+.crumbs a{color:#14513c;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9bb4a6;padding:0 2px}
+.crumbs a:focus-visible{outline:2px solid #936617}
+.crumbs>*+*::before{content:"";width:6px;height:6px;border:solid #916927;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 10px 0 2px;flex:none}
