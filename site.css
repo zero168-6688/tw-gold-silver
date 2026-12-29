@@ -302,3 +302,11 @@ html.hist-lock,html.hist-lock body{overflow:hidden;overscroll-behavior:none}
 .crumbs a{color:#14513c;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9bb4a6;padding:0 2px}
 .crumbs a:focus-visible{outline:2px solid #936617}
 .crumbs>*+*::before{content:"";width:6px;height:6px;border:solid #916927;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 10px 0 2px;flex:none}
+
+.catalog .spec-thumb{flex:none;display:block;width:clamp(44px,14vw,64px);height:auto}
+.catalog .diagram-note,.spec-figure span{font-size:14px;line-height:1.65;color:#526359}
+.spec-figure{margin:0 0 16px;border:1px solid #dfdfcf;border-radius:18px;text-align:center;padding:14px 10px;background:radial-gradient(ellipse at 50% 36%,#fff 8%,#f5f3e8 98%)}
+.spec-figure img{display:block;margin:0 auto 8px;width:clamp(148px,45vw,206px);height:auto;max-width:100%;filter:drop-shadow(0 6px 5px #30261020)}
+.spec-figure strong,.spec-figure span{display:block}
+.spec-figure span{margin-top:4px}
+@media(max-width:400px){.catalog .entry{gap:8px;padding:11px 9px}.catalog .entry small{font-size:13px}}
