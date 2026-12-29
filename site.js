@@ -12,7 +12,7 @@ const learnGroups=[
   ]],
   ['認識重量與純度',[
     ['金衡盎司、台兩、台錢怎麼換算？','1 金衡盎司等於 31.1034768 公克。1 台兩是 10 台錢，也就是 37.5 公克。看到商品只寫 oz，先確認規格有標明 troy ounce，再選金衡盎司。','#mass','換算金銀重量'],
-    ['純度 91.67% 的金幣也能含 1 盎司純金嗎？','可以。以 1 金衡盎司版美國鷹揚金幣為例，整枚約重 1.0909 金衡盎司，其中含 1 金衡盎司純金。比價時填純金重量 1 金衡盎司，直接用這個數字，不用再乘純度。','#eagle-gold','查鷹揚金幣規格'],
+    ['純度 91.67% 的金幣也能含 1 盎司純金嗎？','可以。以 1 金衡盎司版美國鷹揚金幣為例，整枚約重 1.0909 金衡盎司，其中含 1 金衡盎司純金。比價時填純金重量 1 金衡盎司，直接用這個數字，不用再乘純度。','eagle-gold.html','查鷹揚金幣規格'],
     ['30 公克和 1 金衡盎司的銀幣差多少？','若兩者標示的都是純銀含量，1 金衡盎司就多了約 1.10 公克。比較兩枚銀幣時，把各自售價除以純銀公克數，就能看出哪枚每克成本較低。','#compare','比較每克成本']
   ]],
   ['算清買入成本',[
@@ -230,7 +230,7 @@ prices:dailyLinks+marketHTML+'<p>以下連結會另開網站。請核對商品�
 barsGuide:'<h2>白銀條塊</h2><p>從小克重到公斤裝都有。比較時先看條面標示的重量、成色和鑄造廠，再核對商家的回收規定。</p><h2>黃金條塊</h2><p>同一廠牌可能同時有公克、台兩及金衡盎司規格。保留購買憑證與完整包裝，回售前先查原銷售機構的條件。</p>'+out('https://www.bot.com.tw/tw/personal-banking/precious-metals/business-profile/Gold-Bars','臺灣銀行｜黃金條塊規格與回售'),
 learn:learnHTML,
 guide:guideHTML,
-about:'<p>台灣金銀網 V3.9.0 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。首頁的商品選擇與估算條件也只儲存在此瀏覽器，可在「設定條件」按「重設全部」清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。開啟首頁或行情頁時，瀏覽器會連線至 Gold API 及 ExchangeRate-API，對方可接收 IP 等連線資訊。走勢圖的幣別、重量與天數只記在此瀏覽器，可按「重設偏好」清除。歷史行情優先讀取 GitHub 公開備份，缺漏時透過 jsDelivr 或 currency-api.pages.dev 取得，服務商可收到 IP 和查詢日期。公開報價會暫存在此瀏覽器，行情請求不含您輸入的金額或持有數量。網站代管服務可能處理連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
+about:'<p>台灣金銀網 V4.0.0 測試版</p><p>提供台灣實體黃金與白銀的查價入口、重量換算與交易知識。圖片為設計示意，請以鑄幣廠公布的實物規格為準。</p><h2>資料與隱私</h2><p>計算機將報價留在此瀏覽器的本機儲存空間，可從計算機清除。首頁的商品選擇與估算條件也只儲存在此瀏覽器，可在「設定條件」按「重設全部」清除。本站程式沒有加入廣告、分析追蹤或上傳輸入內容的功能。開啟首頁或行情頁時，瀏覽器會連線至 Gold API 及 ExchangeRate-API，對方可接收 IP 等連線資訊。走勢圖的幣別、重量與天數只記在此瀏覽器，可按「重設偏好」清除。歷史行情優先讀取 GitHub 公開備份，缺漏時透過 jsDelivr 或 currency-api.pages.dev 取得，服務商可收到 IP 和查詢日期。公開報價會暫存在此瀏覽器，行情請求不含您輸入的金額或持有數量。網站代管服務可能處理連線資訊。</p><p>站外連結會另開網站，適用各站的隱私政策。試算僅供參考，成交以商家確認為準。</p>'}
 const stories=[
 ['bars','銀幣與銀條怎麼選？','photo','<p>比較兩件商品時，先寫下每件的純銀重量和現金總價，再看自己希望一次買賣多少。</p><h2>用相同重量比較</h2><p>假設 1 金衡盎司銀幣售價 2,000 元，每克約 64.30 元。另一款 100 公克銀條售價 6,000 元，每克為 60 元。這組例子中，銀條每克便宜約 4.30 元。</p><h2>留意日後如何出售</h2><p>持有多枚小銀幣，可以按枚出售。單根大銀條通常需要整根交易。若考慮日後分批出售，可先問商家接受哪些品牌、如何估價，以及是否要求原包裝。</p><p>最後把運費和可能的檢測費算進去，再比較相同預算實際能買到的重量。</p>'],
 ['weight','黃金一錢等於幾公克？','thumb','<p>台灣常用的 1 台錢等於 3.75 公克，10 台錢為 1 台兩，也就是 37.5 公克。</p><h2>看到每錢報價怎麼算？</h2><p>假設每台錢 15,000 元，除以 3.75 後就是每公克 4,000 元。若手上的黃金重 2 台錢，試算時填總價 30,000 元、重量 2、單位台錢。</p><h2>常見重量速查</h2><p>1 台分 ＝ 0.375 公克<br>5 台錢 ＝ 18.75 公克<br>1 台兩 ＝ 37.5 公克<br>1 金衡盎司 ≈ 8.2943 台錢</p>'],
@@ -577,9 +577,9 @@ function atlasResults(key){
     const count=rows.length+pieces.length
     $('#atlas-status').textContent=!count?'找不到符合的商品，請換個關鍵字或分類。':atlasQuery.trim()?'找到 '+count+' 款商品':''
     $('#atlas-list').innerHTML=
-      (pieces.length?'<h2>'+(key==='atlas'?'金銀條塊':selected)+' · 共 '+pieces.length+' 款</h2>'+pieces.map(([id,name,metal,size,purity])=>'<a class="entry ingot" href="#'+id+'">'+badge(metal)+'<span><b>'+name+'</b><small>'+size+' · 純度 '+purity+'%</small></span></a>').join(''):'')+
+      (pieces.length?'<h2>'+(key==='atlas'?'金銀條塊':selected)+' · 共 '+pieces.length+' 款</h2>'+pieces.map(([id,name,metal,size,purity])=>'<a class="entry ingot" href="'+id+'.html">'+badge(metal)+'<span><b>'+name+'</b><small>'+size+' · 純度 '+purity+'%</small></span></a>').join(''):'')+
       (rows.length?'<h2>投資幣 · 共 '+rows.length+' 款</h2><p class="intro">點選幣種查看面額、直徑及規格來源。</p>'+
-      rows.map(item=>{const [id,name,metal,purity]=item;const {edition,amount}=coinSpec(item);return '<a class="entry" href="#'+id+'">'+badge(metal)+'<span><b>'+name+'</b><small>'+(edition.startsWith('2026')?'2026 · ':'')+amount+' · 純度 '+purity+'%</small></span></a>'}).join(''):'')+
+      rows.map(item=>{const [id,name,metal,purity]=item;const {edition,amount}=coinSpec(item);return '<a class="entry" href="'+id+'.html">'+badge(metal)+'<span><b>'+name+'</b><small>'+(edition.startsWith('2026')?'2026 · ':'')+amount+' · 純度 '+purity+'%</small></span></a>'}).join(''):'')+
       (pieces.length&&!atlasQuery.trim()?pages.barsGuide.split(/(?=<h2>)/).filter(x=>key==='atlas'||x.startsWith('<h2>'+(selected==='金條'?'黃金':'白銀'))).join(''):'')
 }
 function renderAtlas(key){
@@ -790,6 +790,7 @@ if(dailyPage()&&(!location.hash||location.hash==='#'+currentPage())){
   return
 }
 const id=location.hash.slice(1)||currentPage(),k=Object.hasOwn(titles,id)?id:'home',story=stories.find(x=>x[0]===k)
+if(Object.hasOwn(catalogTitles,k)){location.replace(k+'.html');return}
 if(Object.hasOwn(routes,k)&&k!==currentPage()){
   location.replace(routes[k])
   return
@@ -805,7 +806,7 @@ else if(k==='mass')renderMass()
 else if(k==='home')app.innerHTML=estimateHTML()+homeMarket+dailyLinks+'<nav class="shortcuts">'+entries.map(([key,title],i)=>'<a class="shortcut" href="#'+key+'"><i class="art" style="--x:'+ [8,35.6,64.5,92][i]+'%"></i>'+title+'</a>').join('')+'</nav><div class="line"><h2>精選文章</h2><a href="#articles">查看全部　›</a></div>'+feed
 else app.innerHTML='<article class="paper"><a class="back" href="'+(story?'#articles':'#home')+'">‹　'+(story?'全部文章':'回首頁')+'</a><h1>'+titles[k]+'</h1>'+(story?'<div class="art '+story[2]+'"></div>'+story[3]:pages[k]||feed)+(k==='tools'||k==='about'||k==='articles'?'':calc)+'</article>'
 if(pageCrumbs && k===currentPage())app.querySelector?.('.back')?.replaceWith(pageCrumbs)
-app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V3.9.0 測試版　·　關於與隱私</a></div>')
+app.insertAdjacentHTML('beforeend','<div class="note"><a href="#about">台灣金銀網　V4.0.0 測試版　·　關於與隱私</a></div>')
 document.querySelectorAll('.bar a').forEach(a=>{if((a.dataset.nav||a.hash)===(k==='tools'||k==='mass'||k==='premium'||k==='profit'||k==='compare'?'#tools':story||k==='articles'?'#articles':'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
   const dest=a.hash.slice(1)
