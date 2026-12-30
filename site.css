@@ -402,3 +402,37 @@ body[data-page=home] header{height:64px}
  .home-tools a{flex-direction:row;gap:10px;min-height:54px}
  .home-grid #market .board{padding:18px}
 }
+
+/* 文章與阿金專欄 */
+.paper .aj-card,.paper .aj-intro{display:flex;align-items:center;gap:14px;padding:17px;background:linear-gradient(115deg,#225940,#073528);border-radius:16px;color:white;text-decoration:none;line-height:1.5}
+.aj-card small,.aj-card b{display:block}
+.aj-card small,.aj-intro b{color:#ffe5a0}
+.aj-card b,.aj-intro b{font-size:19px}
+.aj-card span:last-child{margin-left:auto;font-size:27px;color:#ffe5a0}
+.aj-seal{display:grid;place-items:center;flex:none;width:48px;height:48px;border:3px double #ffe5a0;border-radius:50%;color:#ffe5a0;font:700 25px serif}
+.paper .aj-intro p{margin:4px 0 0;color:white;font-size:15px}
+.aj-filter:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.aj-filter button{min-height:44px;font-weight:650;font-size:14px;border-radius:12px;background:#eff3eb;padding:6px 12px}
+.aj-filter button[aria-pressed=true]{background:#164c35;color:#ffecb5}
+#aj-count{font-size:14px;color:#526357;margin:12px 0}
+.paper .aj-group h2{font-size:17px;margin:16px 0 6px}
+.aj-list{border:1px solid #dce4db;border-radius:14px;background:#fffefa}
+.paper .aj-list a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;color:#174936;text-decoration:none;line-height:1.55;font-size:16px;font-weight:600}
+.aj-list a+a{border-top:1px solid #e5e9df}
+.aj-list a:after{content:"›";font-size:21px;color:#89621c}
+.aj-list a:hover{text-decoration:underline}
+.aj-meta,.aj-end{font-size:14px;color:#526357;line-height:1.75}
+.aj-meta{display:flex;align-items:center;gap:12px;margin:-6px 0 15px}
+.paper .aj-meta a{background:#fff2ca;padding:7px 12px;border-radius:10px;color:#174631;text-decoration:none;font-weight:650}
+.paper .aj-end{border-top:1px solid #dce4db;padding-top:14px;margin-top:22px;font-size:14px}
+.aj-end a{color:#17563d;text-decoration:underline}
+.paper.lesson42{max-width:760px;margin-inline:auto;line-height:1.85}
+.paper.lesson42 h1{line-height:1.38}
+.paper.lesson42 h2{line-height:1.5}
+@media(max-width:480px){
+ .aj-filter:not([hidden]){gap:4px}
+ .aj-filter button{padding-inline:4px;flex:1 0 auto;font-size:13px}
+}
+@media(max-width:359px){
+ .aj-filter button{flex-basis:30%}
+}
