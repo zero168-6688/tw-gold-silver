@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://twgs.tw/</loc></url>
+  <url><loc>https://twgs.tw/</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://twgs.tw/tools.html</loc></url>
   <url><loc>https://twgs.tw/prices.html</loc></url>
   <url><loc>https://twgs.tw/atlas.html</loc></url>
   <url><loc>https://twgs.tw/learn.html</loc></url>
   <url><loc>https://twgs.tw/guide.html</loc></url>
-  <url><loc>https://twgs.tw/articles.html</loc></url>
+  <url><loc>https://twgs.tw/articles.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://twgs.tw/bars.html</loc></url>
   <url><loc>https://twgs.tw/weight.html</loc></url>
   <url><loc>https://twgs.tw/maple.html</loc></url>
@@ -14,7 +14,7 @@
   <url><loc>https://twgs.tw/premium.html</loc></url>
   <url><loc>https://twgs.tw/profit.html</loc></url>
   <url><loc>https://twgs.tw/compare.html</loc></url>
-  <url><loc>https://twgs.tw/about.html</loc></url>
+  <url><loc>https://twgs.tw/about.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://twgs.tw/calc/index.html</loc></url>
   <url><loc>https://twgs.tw/gold.html</loc></url>
   <url><loc>https://twgs.tw/silver.html</loc></url>
@@ -64,7 +64,7 @@
   <url><loc>https://twgs.tw/disclaimer.html</loc></url>
   <url><loc>https://twgs.tw/contact.html</loc></url>
   <url><loc>https://twgs.tw/gold-buyback.html</loc></url>
-  <url><loc>https://twgs.tw/ajin.html</loc></url>
+  <url><loc>https://twgs.tw/ajin.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://twgs.tw/gold-value.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://twgs.tw/why-silver.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://twgs.tw/gold-silver-swap.html</loc><lastmod>2026-12-31</lastmod></url>
